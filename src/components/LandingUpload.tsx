@@ -291,6 +291,16 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             >
               Olorunfemi Davis
             </a>
+            {' · '}
+            <a
+              href="https://github.com/olorunfemidavis/FolioFill"
+              target="_blank"
+              rel="noopener"
+              aria-label="View source on GitHub"
+              className="font-medium text-slate-700 hover:text-brand hover:underline"
+            >
+              GitHub
+            </a>
           </span>
         </div>
       </footer>
