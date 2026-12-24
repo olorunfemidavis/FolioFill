@@ -61,3 +61,7 @@ Every push to `main` is type-checked, built and deployed to Firebase Hosting by 
 ## Built with
 
 React, TypeScript, Vite and Tailwind CSS. [PDF.js](https://mozilla.github.io/pdf.js/) displays the pages and [pdf-lib](https://pdf-lib.js.org/) writes the edited file. FolioFill started as a Google AI Studio project.
+
+## Licence
+
+[MIT](LICENSE)
