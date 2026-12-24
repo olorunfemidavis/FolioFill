@@ -680,9 +680,9 @@ export default function App() {
       />
 
       {/* Top Editor Header */}
-      <header className="h-14 shrink-0 bg-surface border-b border-slate-200/90 px-3 sm:px-4 flex items-center justify-between gap-3 z-30">
+      <header className="shrink-0 bg-surface border-b border-slate-200/90 px-3 sm:px-4 py-2 xl:py-0 xl:h-14 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-3 gap-y-2 z-30">
         {/* Left: Brand & Editable Document Name */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => {
@@ -726,10 +726,10 @@ export default function App() {
           </button>
         </div>
 
-        {/* Center: Live Editing Tool Strip */}
+        {/* Center: Live Editing Tool Strip. It gets its own row below xl, so every tool stays visible */}
         <nav
           aria-label="PDF editing tools"
-          className="flex items-center gap-0.5 p-1 bg-slate-100/90 rounded-lg overflow-x-auto max-w-full"
+          className="order-last xl:order-none w-full xl:w-auto flex items-center gap-0.5 p-1 bg-slate-100/90 rounded-lg overflow-x-auto max-w-full"
         >
           {TOOLS.map(({ id, label, shortcut, icon: Icon }) => {
             const isActive = activeTool === id;
@@ -740,22 +740,22 @@ export default function App() {
                 onClick={() => handleToolSelect(id)}
                 title={`${label} (${shortcut})`}
                 aria-pressed={isActive}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`flex flex-1 xl:flex-none flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-0.5 sm:px-2.5 py-1.5 rounded-md text-[10px] sm:text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-raised text-brand shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-surface/60'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden md:inline">{label}</span>
+                <Icon className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span>{label}</span>
               </button>
             );
           })}
         </nav>
 
         {/* Right: Undo / Redo & Primary Download CTA */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <div className="hidden sm:flex items-center gap-0.5 mr-1">
+        <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+          <div className="flex items-center gap-0.5 sm:mr-1">
             <button
               type="button"
               disabled={undoStack.length === 0}
@@ -783,14 +783,18 @@ export default function App() {
             type="button"
             disabled={isExporting}
             onClick={handleDownloadPdf}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] active:scale-[0.99] text-white text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-70"
+            aria-label="Download PDF"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] active:scale-[0.99] text-white text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-70"
           >
             {isExporting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Download className="w-4 h-4" />
             )}
-            <span>{isExporting ? 'Saving...' : 'Download PDF'}</span>
+            <span>
+              {isExporting ? 'Saving...' : 'Download'}
+              {!isExporting && <span className="hidden sm:inline"> PDF</span>}
+            </span>
           </button>
         </div>
       </header>
