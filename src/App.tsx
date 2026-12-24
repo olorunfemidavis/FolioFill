@@ -26,11 +26,13 @@ import { LandingUpload } from './components/LandingUpload';
 import { PageThumbnailRail } from './components/PageThumbnailRail';
 import { PdfPageCanvas } from './components/PdfPageCanvas';
 import { InspectorPanel } from './components/InspectorPanel';
+import { ThemeToggle } from './components/ThemeToggle';
 import { SignatureModal } from './components/SignatureModal';
 import {
   exportEditedPdf,
   getEffectivePageSize,
   loadPdfDocument,
+  ProtectedPdfError,
 } from './utils/pdfEngine';
 import { generateSamplePdf, type SamplePdfKind } from './utils/samplePdfs';
 import type {
@@ -140,7 +142,8 @@ export default function App() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        // Destroy previous pdf.js instance cleanly
+        // Load first, so a file that fails to open never closes the current document
+        const loaded = await loadPdfDocument(bytes);
         if (pdfProxy) {
           try {
             await pdfProxy.loadingTask.destroy();
@@ -148,8 +151,6 @@ export default function App() {
             // ignore
           }
         }
-
-        const loaded = await loadPdfDocument(bytes);
         setOriginalBytes(bytes);
         setPdfProxy(loaded.pdfProxy);
         setDocName(filename.endsWith('.pdf') ? filename : `${filename}.pdf`);
@@ -173,14 +174,18 @@ export default function App() {
         });
       } catch (err) {
         console.error(err);
-        setLoadError(
-          'Could not read this PDF file. Please make sure it is a valid, uncorrupted PDF document.'
-        );
+        const message =
+          err instanceof ProtectedPdfError
+            ? err.message
+            : 'Could not read this PDF file. Please make sure it is a valid, uncorrupted PDF document.';
+        setLoadError(message);
+        // The upload screen shows loadError; the editor needs a toast instead
+        if (pdfProxy) showToast(message);
       } finally {
         setIsLoading(false);
       }
     },
-    [pdfProxy, computeFitWidthScale]
+    [pdfProxy, computeFitWidthScale, showToast]
   );
 
   const handleFileSelected = useCallback(
@@ -457,7 +462,7 @@ export default function App() {
       showToast(`Downloaded ${downloadFilename}`);
     } catch (err) {
       console.error(err);
-      showToast('Export failed — please try again.');
+      showToast('Export failed. Please try again.');
     } finally {
       setIsExporting(false);
     }
@@ -645,7 +650,7 @@ export default function App() {
 
   return (
     <div
-      className="h-screen w-screen overflow-hidden flex flex-col bg-[#F4F5F7] text-[#0F172A]"
+      className="h-screen w-screen overflow-hidden flex flex-col bg-app text-slate-900"
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('Files')) {
           e.preventDefault();
@@ -675,7 +680,7 @@ export default function App() {
       />
 
       {/* Top Editor Header */}
-      <header className="h-14 shrink-0 bg-white border-b border-slate-200/90 px-3 sm:px-4 flex items-center justify-between gap-3 z-30">
+      <header className="h-14 shrink-0 bg-surface border-b border-slate-200/90 px-3 sm:px-4 flex items-center justify-between gap-3 z-30">
         {/* Left: Brand & Editable Document Name */}
         <div className="flex items-center gap-3 min-w-0">
           <button
@@ -688,7 +693,7 @@ export default function App() {
               setFormWidgets([]);
               setFormValues({});
             }}
-            className="text-base font-bold tracking-tight text-slate-900 hover:text-[#1D4ED8] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="text-base font-bold tracking-tight text-slate-900 hover:text-brand transition-colors cursor-pointer whitespace-nowrap shrink-0"
             style={{ fontFamily: 'var(--font-display)' }}
             title="Return to upload screen"
           >
@@ -737,8 +742,8 @@ export default function App() {
                 aria-pressed={isActive}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-white text-[#1D4ED8] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    ? 'bg-raised text-brand shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-surface/60'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -772,12 +777,13 @@ export default function App() {
               <Redo2 className="w-4 h-4" />
             </button>
           </div>
+          <ThemeToggle />
 
           <button
             type="button"
             disabled={isExporting}
             onClick={handleDownloadPdf}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] active:scale-[0.99] text-white text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:opacity-70"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] active:scale-[0.99] text-white text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-70"
           >
             {isExporting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -790,7 +796,7 @@ export default function App() {
       </header>
 
       {/* Compact Responsive Sub-toolbar for Screens < xl (where right Inspector is hidden) */}
-      <div className="xl:hidden shrink-0 bg-white border-b border-slate-200/80 px-3 py-1.5 flex items-center justify-between gap-3 overflow-x-auto text-xs">
+      <div className="xl:hidden shrink-0 bg-surface border-b border-slate-200/80 px-3 py-1.5 flex items-center justify-between gap-3 overflow-x-auto text-xs">
         <div className="flex items-center gap-2.5 shrink-0">
           {(activeTool === 'text' || activeTool === 'date' || selectedAnnotation?.type === 'text') && (
             <>
@@ -808,7 +814,7 @@ export default function App() {
                   }
                   setToolDefaults((d) => ({ ...d, fontSize: sz }));
                 }}
-                className="px-2 py-1 rounded border border-slate-200 font-mono tabular-nums bg-white"
+                className="px-2 py-1 rounded border border-slate-200 font-mono tabular-nums bg-surface"
               >
                 {[9, 10, 11, 12, 14, 16, 18, 22, 28].map((sz) => (
                   <option key={sz} value={sz}>
@@ -833,7 +839,7 @@ export default function App() {
                       (selectedAnnotation?.type === 'text'
                         ? selectedAnnotation.color
                         : toolDefaults.textColor) === hex
-                        ? 'ring-2 ring-offset-1 ring-[#1D4ED8]'
+                        ? 'ring-2 ring-offset-1 ring-brand'
                         : ''
                     }`}
                     style={{ backgroundColor: hex }}
@@ -847,7 +853,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsSignModalOpen(true)}
-              className="px-2.5 py-1 rounded border border-[#1D4ED8] text-[#1D4ED8] font-medium cursor-pointer whitespace-nowrap"
+              className="px-2.5 py-1 rounded border border-brand text-brand font-medium cursor-pointer whitespace-nowrap"
             >
               {savedSignatures.length > 0 ? 'New Signature' : 'Create Signature'}
             </button>
@@ -862,7 +868,7 @@ export default function App() {
                   onClick={() => setToolDefaults((d) => ({ ...d, checkSymbol: sym }))}
                   className={`px-2 py-1 rounded border capitalize cursor-pointer ${
                     toolDefaults.checkSymbol === sym
-                      ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-medium'
+                      ? 'border-brand bg-blue-50 text-brand font-medium'
                       : 'border-slate-200 text-slate-600'
                   }`}
                 >
@@ -878,7 +884,7 @@ export default function App() {
                 ? 'Drag anywhere on a page to draw freehand'
                 : activeTool === 'highlight'
                   ? 'Drag over text to highlight'
-                  : 'Drag to cover text with whiteout'}
+                  : 'Covers text but does not delete it'}
             </span>
           )}
 
@@ -957,7 +963,7 @@ export default function App() {
           </div>
 
           {/* Floating Bottom Zoom & Page Stepper Control Bar */}
-          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 lg:left-[calc(50%+102px)] xl:left-[calc(50%-32px)] z-20 flex items-center gap-1 bg-white/95 backdrop-blur-xs border border-slate-200/90 rounded-lg px-2 py-1.5 shadow-md text-xs text-slate-700 select-none">
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 lg:left-[calc(50%+102px)] xl:left-[calc(50%-32px)] z-20 flex items-center gap-1 bg-surface/95 backdrop-blur-xs border border-slate-200/90 rounded-lg px-2 py-1.5 shadow-md text-xs text-slate-700 select-none">
             <button
               type="button"
               disabled={activePageIndex <= 0}
@@ -1063,15 +1069,15 @@ export default function App() {
           setSavedSignatures((prev) => [sig, ...prev]);
           setActiveSignatureId(sig.id);
           setActiveTool('sign');
-          showToast('Signature ready — click anywhere on the PDF to place it');
+          showToast('Signature ready. Click anywhere on the PDF to place it');
         }}
       />
 
       {/* Drag-and-Drop Overlay for Opening a New PDF While Editing */}
       {isWindowDragging && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-6 pointer-events-none">
-          <div className="bg-white rounded-xl border-2 border-dashed border-[#1D4ED8] px-10 py-8 shadow-xl flex flex-col items-center text-center">
-            <FileUp className="w-8 h-8 text-[#1D4ED8] mb-3" />
+        <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-6 pointer-events-none">
+          <div className="bg-surface rounded-xl border-2 border-dashed border-brand px-10 py-8 shadow-xl flex flex-col items-center text-center">
+            <FileUp className="w-8 h-8 text-brand mb-3" />
             <p className="text-base font-semibold text-slate-900">Drop PDF to open</p>
             <p className="text-xs text-slate-500 mt-1">
               Replaces the current document locally in your browser
@@ -1084,7 +1090,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-16 right-6 z-40 flex items-center gap-2 bg-slate-900 text-white text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg"
+          className="fixed bottom-16 right-6 z-40 flex items-center gap-2 bg-ink text-white text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg"
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>

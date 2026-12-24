@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://folio-fill.web.app/sitemap.xml

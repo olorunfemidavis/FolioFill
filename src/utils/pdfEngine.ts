@@ -18,8 +18,16 @@ import type {
   TextAnnotation,
 } from '../types/pdf';
 
-// Configure local bundled worker — 100% client-side, zero external CDN dependencies
+// Configure local bundled worker: 100% client-side, zero external CDN dependencies
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+
+/** Thrown for PDFs with a password or editing restrictions, which pdf-lib cannot save correctly. */
+export class ProtectedPdfError extends Error {
+  constructor() {
+    super('This PDF is protected, so it cannot be edited here. Remove its password or restrictions first.');
+    this.name = 'ProtectedPdfError';
+  }
+}
 
 export interface LoadedPdfResult {
   pdfProxy: pdfjsLib.PDFDocumentProxy;
@@ -38,7 +46,24 @@ export async function loadPdfDocument(bytes: Uint8Array): Promise<LoadedPdfResul
     useSystemFonts: true,
   });
 
-  const pdfProxy = await loadingTask.promise;
+  let pdfProxy: pdfjsLib.PDFDocumentProxy;
+  try {
+    pdfProxy = await loadingTask.promise;
+  } catch (err) {
+    if (err instanceof Error && err.name === 'PasswordException') throw new ProtectedPdfError();
+    throw err;
+  }
+
+  // Files with only an owner password open without a prompt, but pdf-lib would save them corrupted
+  const { isEncrypted } = await PDFDocument.load(bytes.slice(), {
+    ignoreEncryption: true,
+    updateMetadata: false,
+  });
+  if (isEncrypted) {
+    await loadingTask.destroy();
+    throw new ProtectedPdfError();
+  }
+
   const pages: PageMeta[] = [];
   const formWidgets: AcroFormFieldWidget[] = [];
   const initialFormValues: Record<string, string | boolean> = {};
@@ -377,11 +402,15 @@ export async function exportEditedPdf(
     updateMetadata: false,
   });
 
+  // Form values the built-in PDF font cannot write (e.g. Yoruba tone marks), drawn as text instead
+  const drawnFieldValues: TextAnnotation[] = [];
+
   // 1. Populate native AcroForm fields if present
   if (formWidgets.length > 0) {
     try {
       const form = pdfDoc.getForm();
       const handledNames = new Set<string>();
+      const formFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
       for (const widget of formWidgets) {
         if (handledNames.has(widget.fieldName)) continue;
@@ -390,6 +419,35 @@ export async function exportEditedPdf(
 
         const val = formValues[widget.fieldName];
         try {
+          if (
+            (widget.fieldType === 'text' || widget.fieldType === 'select') &&
+            typeof val === 'string' &&
+            !val.split('\n').every((line) => canEncodeWinAnsi(formFont, line))
+          ) {
+            // One such value would make the whole export fail, so swap the field for drawn text
+            for (const w of formWidgets) {
+              if (w.fieldName !== widget.fieldName) continue;
+              const fontSize = w.fontSize ?? 11;
+              drawnFieldValues.push({
+                id: `field-text-${w.id}`,
+                pageId: w.pageId,
+                type: 'text',
+                x: w.x,
+                y: w.multiline ? w.y : w.y + Math.max(0, (w.height - fontSize * 1.25 - 4) / 2),
+                width: w.width,
+                height: fontSize * 1.25 + 4,
+                text: val,
+                fontSize,
+                fontFamily: 'helvetica',
+                color: '#0F172A',
+                bold: false,
+                italic: false,
+                backgroundColor: 'transparent',
+              });
+            }
+            form.removeField(form.getField(widget.fieldName));
+            continue;
+          }
           if (widget.fieldType === 'text') {
             const tf = form.getTextField(widget.fieldName);
             tf.setText(typeof val === 'string' ? val : '');
@@ -478,7 +536,7 @@ export async function exportEditedPdf(
     signature: 6,
   };
 
-  const sortedAnnotations = [...annotations].sort(
+  const sortedAnnotations = [...drawnFieldValues, ...annotations].sort(
     (a, b) => layerOrder[a.type] - layerOrder[b.type]
   );
 

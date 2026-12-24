@@ -61,7 +61,7 @@ const HIGHLIGHT_COLORS = [
 const WHITEOUT_COLORS = [
   { label: 'Pure White', value: '#FFFFFF' },
   { label: 'Warm Paper', value: '#FAF9F6' },
-  { label: 'Black Redact', value: '#0F172A' },
+  { label: 'Black', value: '#0F172A' },
 ];
 
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 22, 26, 32, 40];
@@ -152,7 +152,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         signature: 'Signature Properties',
         draw: 'Ink Stroke',
         highlight: 'Highlight Style',
-        whiteout: 'Whiteout / Redact',
+        whiteout: 'Whiteout / Cover',
       }[selectedAnnotation.type]
     : {
         select: 'Document Inspector',
@@ -168,7 +168,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   return (
     <aside
       aria-label="Properties inspector"
-      className="hidden xl:flex w-[268px] shrink-0 bg-white border-l border-slate-200/90 flex-col h-full overflow-y-auto"
+      className="hidden xl:flex w-[268px] shrink-0 bg-surface border-l border-slate-200/90 flex-col h-full overflow-y-auto"
     >
       <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-800">{panelTitle}</span>
@@ -214,7 +214,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                         onClick={() => onChangeDefaults({ dateFormat: fmt })}
                         className={`px-2 py-1.5 text-xs font-mono rounded-md border text-center cursor-pointer transition-colors ${
                           toolDefaults.dateFormat === fmt
-                            ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-medium'
+                            ? 'border-brand bg-blue-50 text-brand font-medium'
                             : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                       >
@@ -234,7 +234,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 id="font-family-select"
                 value={effFontFamily}
                 onChange={(e) => setTextProp({ fontFamily: e.target.value as PdfFontFamily })}
-                className="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 focus:border-[#1D4ED8] outline-none"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-surface text-slate-800 focus:border-brand outline-none"
               >
                 <option value="helvetica">Helvetica (Clean Sans)</option>
                 <option value="times">Times Roman (Editorial Serif)</option>
@@ -251,7 +251,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   id="font-size-select"
                   value={effFontSize}
                   onChange={(e) => setTextProp({ fontSize: Number(e.target.value) })}
-                  className="w-full px-2.5 py-2 text-xs font-mono tabular-nums rounded-lg border border-slate-200 bg-white text-slate-800 focus:border-[#1D4ED8] outline-none"
+                  className="w-full px-2.5 py-2 text-xs font-mono tabular-nums rounded-lg border border-slate-200 bg-surface text-slate-800 focus:border-brand outline-none"
                 >
                   {FONT_SIZES.map((sz) => (
                     <option key={sz} value={sz}>
@@ -271,7 +271,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     onClick={() => setTextProp({ bold: !effBold })}
                     className={`h-[34px] rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
                       effBold
-                        ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]'
+                        ? 'border-brand bg-blue-50 text-brand'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                   >
@@ -284,7 +284,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     onClick={() => setTextProp({ italic: !effItalic })}
                     className={`h-[34px] rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
                       effItalic
-                        ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]'
+                        ? 'border-brand bg-blue-50 text-brand'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                   >
@@ -305,7 +305,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     aria-label={c.label}
                     onClick={() => setTextProp({ color: c.value })}
                     className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
-                      effTextColor === c.value ? 'ring-2 ring-offset-2 ring-[#1D4ED8] scale-105' : ''
+                      effTextColor === c.value ? 'ring-2 ring-offset-2 ring-brand scale-105' : ''
                     }`}
                     style={{ backgroundColor: c.value }}
                   />
@@ -321,7 +321,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   onClick={() => setTextProp({ backgroundColor: 'transparent' })}
                   className={`py-1.5 text-xs rounded-md border cursor-pointer transition-colors ${
                     effTextBg === 'transparent'
-                      ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-medium'
+                      ? 'border-brand bg-blue-50 text-brand font-medium'
                       : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -332,7 +332,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   onClick={() => setTextProp({ backgroundColor: '#FFFFFF' })}
                   className={`py-1.5 text-xs rounded-md border cursor-pointer transition-colors ${
                     effTextBg === '#FFFFFF'
-                      ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-medium'
+                      ? 'border-brand bg-blue-50 text-brand font-medium'
                       : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -372,7 +372,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       }}
                       className={`py-2 px-2 rounded-md border flex flex-col items-center gap-1 text-[11px] cursor-pointer transition-colors ${
                         activeSym === id
-                          ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-medium'
+                          ? 'border-brand bg-blue-50 text-brand font-medium'
                           : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
@@ -405,7 +405,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                         onChangeDefaults({ checkColor: c.value });
                       }}
                       className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
-                        activeColor === c.value ? 'ring-2 ring-offset-2 ring-[#1D4ED8] scale-105' : ''
+                        activeColor === c.value ? 'ring-2 ring-offset-2 ring-brand scale-105' : ''
                       }`}
                       style={{ backgroundColor: c.value }}
                     />
@@ -447,7 +447,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   }
                   onChangeDefaults({ drawStrokeWidth: val });
                 }}
-                className="w-full accent-[#1D4ED8]"
+                className="w-full accent-brand"
               />
             </div>
 
@@ -472,7 +472,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                         onChangeDefaults({ drawColor: c.value });
                       }}
                       className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
-                        activeColor === c.value ? 'ring-2 ring-offset-2 ring-[#1D4ED8] scale-105' : ''
+                        activeColor === c.value ? 'ring-2 ring-offset-2 ring-brand scale-105' : ''
                       }`}
                       style={{ backgroundColor: c.value }}
                     />
@@ -507,7 +507,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                         onChangeDefaults({ highlightColor: c.value });
                       }}
                       className={`w-7 h-7 rounded-full border border-slate-300 cursor-pointer transition-transform ${
-                        activeColor === c.value ? 'ring-2 ring-offset-2 ring-[#1D4ED8] scale-105' : ''
+                        activeColor === c.value ? 'ring-2 ring-offset-2 ring-brand scale-105' : ''
                       }`}
                       style={{ backgroundColor: c.value }}
                     />
@@ -545,7 +545,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   }
                   onChangeDefaults({ highlightOpacity: val });
                 }}
-                className="w-full accent-[#1D4ED8]"
+                className="w-full accent-brand"
               />
             </div>
           </div>
@@ -573,7 +573,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     }}
                     className={`w-full px-3 py-2 rounded-lg border flex items-center gap-2.5 text-xs cursor-pointer transition-colors ${
                       activeColor === c.value
-                        ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-medium'
+                        ? 'border-brand bg-blue-50 text-brand font-medium'
                         : 'border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -587,7 +587,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               })}
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Drag over text to mask it cleanly, then switch to Text to type over it.
+              Drag over text to cover it, then switch to Text to type over it. The original text stays in
+              the PDF and can still be copied, so do not use this to hide private information.
             </p>
           </div>
         )}
@@ -600,7 +601,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               <button
                 type="button"
                 onClick={onOpenSignatureModal}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:text-brand cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 New
@@ -611,7 +612,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               <button
                 type="button"
                 onClick={onOpenSignatureModal}
-                className="w-full py-6 px-4 rounded-lg border-2 border-dashed border-slate-300 hover:border-[#1D4ED8] hover:bg-blue-50/40 flex flex-col items-center gap-2 text-xs text-slate-600 cursor-pointer transition-colors"
+                className="w-full py-6 px-4 rounded-lg border-2 border-dashed border-slate-300 hover:border-brand hover:bg-blue-50/40 flex flex-col items-center gap-2 text-xs text-slate-600 cursor-pointer transition-colors"
               >
                 <PenLine className="w-5 h-5 text-slate-400" />
                 <span className="font-medium text-slate-800">Create your signature</span>
@@ -624,9 +625,9 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   return (
                     <div
                       key={sig.id}
-                      className={`group relative rounded-lg border p-2.5 transition-colors ${
+                      className={`pdf-paper group relative rounded-lg border p-2.5 transition-colors ${
                         isActive
-                          ? 'border-[#1D4ED8] bg-blue-50/40'
+                          ? 'border-brand ring-1 ring-brand bg-white'
                           : 'border-slate-200 hover:border-slate-300 bg-white'
                       }`}
                     >
@@ -648,7 +649,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                         type="button"
                         aria-label={`Remove ${sig.label}`}
                         onClick={() => onDeleteSignature(sig.id)}
-                        className="absolute top-1.5 right-1.5 p-1 rounded bg-white/90 text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                        className="absolute top-1.5 right-1.5 p-1 rounded bg-surface/90 text-slate-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -697,7 +698,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 type="checkbox"
                 checked={exportOptions.flattenForms}
                 onChange={(e) => onChangeExportOptions({ flattenForms: e.target.checked })}
-                className="mt-0.5 rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]"
+                className="mt-0.5 rounded border-slate-300 text-brand focus:ring-brand"
               />
               <span>
                 <span className="font-medium text-slate-800 block">Flatten forms on export</span>
@@ -744,7 +745,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmClear(false)}
-                      className="py-1.5 text-xs font-medium rounded bg-white border border-slate-200 text-slate-700 cursor-pointer"
+                      className="py-1.5 text-xs font-medium rounded bg-surface border border-slate-200 text-slate-700 cursor-pointer"
                     >
                       Cancel
                     </button>

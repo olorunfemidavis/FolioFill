@@ -3,17 +3,69 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FolioFill — Live PDF Filler &amp; Editor</title>
-    <meta name="description" content="Free, private browser-based PDF editor and form filler. Upload any PDF, write, check, highlight, whiteout, sign, and download instantly with no login." />
-    <meta property="og:title" content="FolioFill — Live PDF Filler & Editor" />
-    <meta property="og:description" content="Free, private browser-based PDF editor and form filler. Upload any PDF, write, sign, and download locally in your browser." />
+    <title>Free PDF Editor: Fill and Sign PDFs Online | FolioFill</title>
+    <meta name="description" content="Edit, fill and sign PDF files for free in your browser. No sign-up, no watermark and no upload: your documents never leave your device." />
+    <link rel="canonical" href="https://folio-fill.web.app/" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171d28" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FolioFill" />
+    <meta property="og:url" content="https://folio-fill.web.app/" />
+    <meta property="og:title" content="Free PDF Editor: Fill and Sign PDFs Online | FolioFill" />
+    <meta property="og:description" content="Edit, fill and sign PDF files for free in your browser. No sign-up, no watermark and no upload: your documents never leave your device." />
+    <meta property="og:image" content="https://folio-fill.web.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FolioFill, a free PDF editor that runs in your browser" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Set the theme before the first paint: the saved choice, or the system theme
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('foliofill-theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "FolioFill",
+  "url": "https://folio-fill.web.app/",
+  "description": "Edit, fill and sign PDF files for free in your browser. No sign-up, no watermark and no upload: your documents never leave your device.",
+  "image": "https://folio-fill.web.app/og-image.png",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Fill PDF forms",
+    "Add text and dates",
+    "Sign PDFs",
+    "Highlight and draw",
+    "Rotate, delete and add pages"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Olorunfemi Davis",
+    "url": "https://olorunfemidavis.com/"
+  }
+}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-[#F4F5F7] text-[#0F172A] antialiased selection:bg-blue-100 selection:text-blue-900">
+  <body class="bg-app text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

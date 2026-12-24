@@ -279,7 +279,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="signature-modal-title"
@@ -287,7 +287,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[560px] bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-[560px] bg-surface rounded-xl border border-slate-200 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <h2 id="signature-modal-title" className="text-base font-semibold text-slate-900">
@@ -311,7 +311,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
               onClick={() => setTab('draw')}
               className={`flex items-center justify-center gap-2 py-2 text-xs font-medium rounded-md transition-all cursor-pointer whitespace-nowrap ${
                 tab === 'draw'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-raised text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -323,7 +323,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
               onClick={() => setTab('type')}
               className={`flex items-center justify-center gap-2 py-2 text-xs font-medium rounded-md transition-all cursor-pointer whitespace-nowrap ${
                 tab === 'type'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-raised text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -335,7 +335,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
               onClick={() => setTab('upload')}
               className={`flex items-center justify-center gap-2 py-2 text-xs font-medium rounded-md transition-all cursor-pointer whitespace-nowrap ${
                 tab === 'upload'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-raised text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -349,7 +349,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
         <div className="p-6">
           {tab === 'draw' && (
             <div className="space-y-4">
-              <div className="relative rounded-lg border border-slate-200 bg-[#FAFBFD] overflow-hidden">
+              <div className="relative rounded-lg border border-slate-200 pdf-paper bg-[#FAFBFD] overflow-hidden">
                 <canvas
                   ref={drawCanvasRef}
                   onPointerDown={handlePointerDown}
@@ -380,7 +380,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
                           aria-label={c.label}
                           onClick={() => setInkColor(c.value)}
                           className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
-                            inkColor === c.value ? 'ring-2 ring-offset-2 ring-[#1D4ED8] scale-105' : ''
+                            inkColor === c.value ? 'ring-2 ring-offset-2 ring-brand scale-105' : ''
                           }`}
                           style={{ backgroundColor: c.value }}
                         />
@@ -401,7 +401,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
                         onClick={() => setStrokeWeight(w.v)}
                         className={`px-2 py-1 text-xs rounded border cursor-pointer transition-colors ${
                           strokeWeight === w.v
-                            ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-medium'
+                            ? 'border-brand bg-blue-50 text-brand font-medium'
                             : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                       >
@@ -436,14 +436,14 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
                   value={typedText}
                   onChange={(e) => setTypedText(e.target.value)}
                   placeholder="e.g. Jordan Ellis"
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-brand focus:ring-2 focus:ring-blue-100 outline-none"
                 />
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-[#FAFBFD] h-[124px] flex items-center justify-center px-6 overflow-hidden">
+              <div className="rounded-lg border border-slate-200 pdf-paper bg-[#FAFBFD] h-[124px] flex items-center justify-center px-6 overflow-hidden">
                 {typedText.trim() ? (
                   <span
-                    className="truncate max-w-full"
+                    className="truncate px-3 max-w-full"
                     style={{
                       color: inkColor,
                       fontFamily:
@@ -473,7 +473,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
                       onClick={() => setTypeStyleId(st.id)}
                       className={`px-2.5 py-1.5 text-xs rounded-md border cursor-pointer transition-colors ${
                         typeStyleId === st.id
-                          ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-medium'
+                          ? 'border-brand bg-blue-50 text-brand font-medium'
                           : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
@@ -491,7 +491,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
                       aria-label={c.label}
                       onClick={() => setInkColor(c.value)}
                       className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
-                        inkColor === c.value ? 'ring-2 ring-offset-2 ring-[#1D4ED8] scale-105' : ''
+                        inkColor === c.value ? 'ring-2 ring-offset-2 ring-brand scale-105' : ''
                       }`}
                       style={{ backgroundColor: c.value }}
                     />
@@ -524,7 +524,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
                     uploadInputRef.current?.click();
                   }
                 }}
-                className="h-[180px] rounded-lg border-2 border-dashed border-slate-300 hover:border-slate-400 bg-[#FAFBFD] flex flex-col items-center justify-center p-4 cursor-pointer"
+                className="h-[180px] rounded-lg border-2 border-dashed border-slate-300 hover:border-slate-400 pdf-paper bg-[#FAFBFD] flex flex-col items-center justify-center p-4 cursor-pointer"
               >
                 {uploadedPreview ? (
                   <img
@@ -550,7 +550,7 @@ export const SignatureModal: React.FC<SignatureModalProps> = ({ isOpen, onClose,
                   type="checkbox"
                   checked={removeWhiteBg}
                   onChange={(e) => setRemoveWhiteBg(e.target.checked)}
-                  className="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]"
+                  className="rounded border-slate-300 text-brand focus:ring-brand"
                 />
                 Remove white paper background automatically
               </label>

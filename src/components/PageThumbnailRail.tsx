@@ -128,12 +128,12 @@ const ThumbnailItem: React.FC<ThumbnailItemProps> = ({
       <button
         type="button"
         onClick={onSelect}
-        className="w-full flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1D4ED8] rounded"
+        className="w-full flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-brand rounded"
       >
         <div
           className={`relative bg-white overflow-hidden rounded border transition-all ${
             isActive
-              ? 'border-[#1D4ED8] ring-2 ring-[#1D4ED8]/20'
+              ? 'border-brand ring-2 ring-brand/20'
               : 'border-slate-200 group-hover:border-slate-300'
           }`}
           style={{ width: thumbWidth, height: thumbHeight }}
@@ -147,7 +147,7 @@ const ThumbnailItem: React.FC<ThumbnailItemProps> = ({
         <div className="w-full mt-2 px-1 flex items-center justify-between text-xs">
           <span
             className={`font-mono tabular-nums ${
-              isActive ? 'font-semibold text-[#1D4ED8]' : 'text-slate-600'
+              isActive ? 'font-semibold text-brand' : 'text-slate-600'
             }`}
           >
             {String(pageNumber).padStart(2, '0')}
@@ -170,7 +170,7 @@ const ThumbnailItem: React.FC<ThumbnailItemProps> = ({
             e.stopPropagation();
             onRotate();
           }}
-          className="w-6 h-6 rounded bg-white/95 border border-slate-200 shadow-xs flex items-center justify-center text-slate-600 hover:text-slate-900 cursor-pointer"
+          className="w-6 h-6 rounded bg-surface/95 border border-slate-200 shadow-xs flex items-center justify-center text-slate-600 hover:text-slate-900 cursor-pointer"
         >
           <RotateCw className="w-3 h-3" />
         </button>
@@ -183,7 +183,7 @@ const ThumbnailItem: React.FC<ThumbnailItemProps> = ({
               e.stopPropagation();
               onDelete();
             }}
-            className="w-6 h-6 rounded bg-white/95 border border-slate-200 shadow-xs flex items-center justify-center text-slate-600 hover:text-red-600 cursor-pointer"
+            className="w-6 h-6 rounded bg-surface/95 border border-slate-200 shadow-xs flex items-center justify-center text-slate-600 hover:text-red-600 cursor-pointer"
           >
             <Trash2 className="w-3 h-3" />
           </button>
@@ -207,7 +207,7 @@ export const PageThumbnailRail: React.FC<PageThumbnailRailProps> = ({
   return (
     <aside
       aria-label="Document pages"
-      className="hidden lg:flex w-[204px] shrink-0 bg-white border-r border-slate-200/90 flex-col h-full select-none"
+      className="hidden lg:flex w-[204px] shrink-0 bg-surface border-r border-slate-200/90 flex-col h-full select-none"
     >
       <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-700">Pages</span>
@@ -216,7 +216,7 @@ export const PageThumbnailRail: React.FC<PageThumbnailRailProps> = ({
 
       {formFieldCount > 0 && (
         <div className="px-4 py-2.5 border-b border-slate-200/80 bg-blue-50/40 text-xs text-slate-600">
-          <span className="font-mono font-medium text-[#1D4ED8] tabular-nums">{formFieldCount}</span>{' '}
+          <span className="font-mono font-medium text-brand tabular-nums">{formFieldCount}</span>{' '}
           fillable form {formFieldCount === 1 ? 'field' : 'fields'} detected
         </div>
       )}

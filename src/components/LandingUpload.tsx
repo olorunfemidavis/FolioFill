@@ -1,6 +1,49 @@
 import React, { useRef, useState } from 'react';
 import { FileUp, FileText, ClipboardList, FilePlus2, ArrowRight, ShieldCheck } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 import type { SamplePdfKind } from '../utils/samplePdfs';
+
+const STEPS = [
+  {
+    title: 'Open your PDF',
+    text: 'Drop in a form, contract or scanned page. It opens on your device and is not uploaded.',
+  },
+  {
+    title: 'Fill, write and sign',
+    text: 'Complete form fields, type anywhere, add dates and checkmarks, highlight, draw, or place your signature.',
+  },
+  {
+    title: 'Download the result',
+    text: 'Save the finished PDF straight away, with no watermark and no account.',
+  },
+];
+
+const QUESTIONS = [
+  {
+    q: 'Is FolioFill free?',
+    a: 'Yes. Every tool is free, with no account, no watermark and no trial.',
+  },
+  {
+    q: 'Are my PDFs uploaded anywhere?',
+    a: 'No. Your PDF is opened, edited and saved inside your browser, so it never leaves your device.',
+  },
+  {
+    q: 'Can I sign a PDF online without an account?',
+    a: 'Yes. Draw your signature, type it or upload an image of it, then click the page to place it.',
+  },
+  {
+    q: 'Can I fill in a PDF that is not a form?',
+    a: 'Yes. Choose the Text tool and click anywhere on the page to type, including on scanned documents.',
+  },
+  {
+    q: 'Does whiteout permanently remove text?',
+    a: 'No. It covers the text, but the original stays in the file and can still be copied. Do not use it to hide private information.',
+  },
+  {
+    q: 'Can I edit a password-protected PDF?',
+    a: 'Not directly. Remove the password or editing restrictions first, then open the file here.',
+  },
+];
 
 interface LandingUploadProps {
   onFileSelected: (file: File) => void;
@@ -44,7 +87,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F5F7] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-app text-slate-900">
       <input
         ref={fileInputRef}
         type="file"
@@ -56,8 +99,8 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
         }}
       />
 
-      {/* Top Bar Contract: Brand — Quiet text links — 1 Primary Action */}
-      <header className="w-full bg-white border-b border-slate-200/90">
+      {/* Top Bar Contract: Brand, quiet text links, one primary action */}
+      <header className="w-full bg-surface border-b border-slate-200/90">
         <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <a
             href="#top"
@@ -101,14 +144,17 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             </a>
           </nav>
 
+          <div className="flex items-center gap-2 shrink-0">
+          <ThemeToggle />
           <button
             type="button"
             disabled={isLoading}
             onClick={() => fileInputRef.current?.click()}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] active:scale-[0.99] rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:opacity-60"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] active:scale-[0.99] rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
           >
             Open PDF
           </button>
+          </div>
         </div>
       </header>
 
@@ -117,24 +163,24 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           {/* Left Editorial Pitch */}
           <div className="lg:col-span-6 flex flex-col justify-center">
-            <p className="text-sm font-medium text-[#1D4ED8] mb-3">
-              Local browser PDF workspace
+            <p className="text-sm font-medium text-brand mb-3">
+              Free online PDF editor
             </p>
             <h1
               className="text-4xl sm:text-[2.75rem] font-bold tracking-tight text-slate-900 leading-[1.12] mb-5"
               style={{ textWrap: 'balance' }}
             >
-              Upload any PDF, fill it live, and download immediately.
+              Edit, fill and sign PDFs in your browser.
             </h1>
             <p className="text-base text-slate-600 leading-relaxed max-w-[52ch] mb-8">
               Type directly onto contracts and applications, fill existing form fields, stamp
               checkmarks, draw or type signatures, mask typos with whiteout, and export a clean
-              PDF — with zero sign-up, zero watermarks, and zero server uploads.
+              PDF, with zero sign-up, zero watermarks, and zero server uploads.
             </p>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 pt-6 border-t border-slate-200/90">
               <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-brand" />
                 Runs 100% in your browser
               </span>
               <span aria-hidden="true">·</span>
@@ -160,9 +206,9 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`w-full min-h-[340px] rounded-xl bg-white border-2 border-dashed transition-all duration-150 flex flex-col items-center justify-center p-10 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] ${
+              className={`w-full min-h-[340px] rounded-xl bg-surface border-2 border-dashed transition-all duration-150 flex flex-col items-center justify-center p-10 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                 isDragging
-                  ? 'border-[#1D4ED8] bg-blue-50/50 scale-[1.005]'
+                  ? 'border-brand bg-blue-50/50 scale-[1.005]'
                   : 'border-slate-300 hover:border-slate-400 hover:bg-slate-50/40'
               }`}
               style={{
@@ -210,13 +256,13 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
         </section>
 
         {/* Instant Sample Documents Strip */}
-        <section id="how-it-works" className="border-t border-slate-200/90 pt-10">
+        <section id="samples" className="border-t border-slate-200/90 pt-10">
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
             <h2 className="text-base font-semibold text-slate-900">
               Try instantly with a sample PDF
             </h2>
             <p className="text-xs text-slate-500">
-              Generated locally in memory — test typing, checkboxes, whiteout, and signing right away.
+              Generated locally in memory. Test typing, checkboxes, whiteout, and signing right away.
             </p>
           </div>
 
@@ -225,10 +271,10 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
               type="button"
               disabled={isLoading}
               onClick={() => onOpenSample('agreement')}
-              className="group text-left bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:opacity-60"
+              className="group text-left bg-surface border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
             >
               <div className="flex items-center justify-between mb-3">
-                <FileText className="w-5 h-5 text-slate-700 group-hover:text-[#1D4ED8] transition-colors" />
+                <FileText className="w-5 h-5 text-slate-700 group-hover:text-brand transition-colors" />
                 <span className="text-xs font-mono text-slate-400 tabular-nums">2 pages</span>
               </div>
               <div className="text-sm font-semibold text-slate-900 mb-1">
@@ -244,10 +290,10 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
               type="button"
               disabled={isLoading}
               onClick={() => onOpenSample('intake')}
-              className="group text-left bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:opacity-60"
+              className="group text-left bg-surface border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
             >
               <div className="flex items-center justify-between mb-3">
-                <ClipboardList className="w-5 h-5 text-slate-700 group-hover:text-[#1D4ED8] transition-colors" />
+                <ClipboardList className="w-5 h-5 text-slate-700 group-hover:text-brand transition-colors" />
                 <span className="text-xs font-mono text-slate-400 tabular-nums">1 page</span>
               </div>
               <div className="text-sm font-semibold text-slate-900 mb-1">
@@ -263,10 +309,10 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
               type="button"
               disabled={isLoading}
               onClick={() => onOpenSample('blank')}
-              className="group text-left bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:opacity-60"
+              className="group text-left bg-surface border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
             >
               <div className="flex items-center justify-between mb-3">
-                <FilePlus2 className="w-5 h-5 text-slate-700 group-hover:text-[#1D4ED8] transition-colors" />
+                <FilePlus2 className="w-5 h-5 text-slate-700 group-hover:text-brand transition-colors" />
                 <span className="text-xs font-mono text-slate-400 tabular-nums">Letter</span>
               </div>
               <div className="text-sm font-semibold text-slate-900 mb-1">
@@ -279,10 +325,36 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             </button>
           </div>
         </section>
+
+        <section id="how-it-works" className="border-t border-slate-200/90 pt-10">
+          <h2 className="text-xl font-semibold text-slate-900 mb-6">How to fill and sign a PDF</h2>
+          <ol className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {STEPS.map((step, i) => (
+              <li key={step.title}>
+                <h3 className="text-sm font-semibold text-slate-900 mb-1.5">
+                  {i + 1}. {step.title}
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="questions" className="border-t border-slate-200/90 pt-10">
+          <h2 className="text-xl font-semibold text-slate-900 mb-6">Common questions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-7">
+            {QUESTIONS.map(({ q, a }) => (
+              <div key={q}>
+                <h3 className="text-sm font-semibold text-slate-900 mb-1.5">{q}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
 
       {/* Quiet Footer */}
-      <footer className="w-full border-t border-slate-200/80 bg-white/70">
+      <footer className="w-full border-t border-slate-200/80 bg-surface/70">
         <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
           <span>FolioFill · Client-side PDF filler &amp; editor</span>
           <span>Your files never leave this device.</span>

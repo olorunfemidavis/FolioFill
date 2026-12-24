@@ -640,7 +640,7 @@ export const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
                       e.stopPropagation();
                       onFormValueChange(w.fieldName, !isChecked);
                     }}
-                    className={`absolute flex items-center justify-center rounded-[2px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1D4ED8] ${
+                    className={`absolute flex items-center justify-center rounded-[2px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brand ${
                       isChecked
                         ? 'bg-white/95 border border-slate-500 text-slate-900'
                         : 'bg-blue-50/45 hover:bg-blue-100/60 border border-blue-400/50'
@@ -679,7 +679,7 @@ export const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
                     style={{ left, top, width, height }}
                   >
                     {isSelected && (
-                      <span className="w-[56%] h-[56%] rounded-full bg-slate-900 block" />
+                      <span className="w-[56%] h-[56%] rounded-full bg-ink block" />
                     )}
                   </button>
                 );
@@ -693,7 +693,7 @@ export const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
                     value={typeof val === 'string' ? val : ''}
                     onPointerDown={(e) => e.stopPropagation()}
                     onChange={(e) => onFormValueChange(w.fieldName, e.target.value)}
-                    className="absolute bg-blue-50/50 focus:bg-white border border-transparent hover:border-blue-400/60 focus:border-[#1D4ED8] text-slate-900 px-1 outline-none rounded-[2px]"
+                    className="absolute bg-blue-50/50 focus:bg-white border border-transparent hover:border-blue-400/60 focus:border-brand text-slate-900 px-1 outline-none rounded-[2px]"
                     style={{
                       left,
                       top,
@@ -717,8 +717,8 @@ export const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
               const fontSizePx = Math.max(9, (w.fontSize || 11) * scale);
               const commonClass = `absolute px-1.5 text-slate-900 outline-none rounded-[2px] transition-colors border ${
                 strVal
-                  ? 'bg-white/95 border-transparent hover:border-blue-400/60 focus:border-[#1D4ED8]'
-                  : 'bg-blue-50/45 hover:bg-blue-50/75 border-blue-300/55 focus:bg-white focus:border-[#1D4ED8]'
+                  ? 'bg-white/95 border-transparent hover:border-blue-400/60 focus:border-brand'
+                  : 'bg-blue-50/45 hover:bg-blue-50/75 border-blue-300/55 focus:bg-white focus:border-brand'
               }`;
 
               if (w.multiline) {
@@ -810,9 +810,9 @@ export const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
                 }}
                 className={`absolute ${isInteractive ? 'pointer-events-auto' : 'pointer-events-none'} ${
                   isSelected
-                    ? 'ring-1.5 ring-[#1D4ED8] z-20'
+                    ? 'ring-1.5 ring-brand z-20'
                     : isInteractive
-                      ? 'hover:ring-1 hover:ring-[#1D4ED8]/50 z-10'
+                      ? 'hover:ring-1 hover:ring-brand/50 z-10'
                       : 'z-10'
                 }`}
                 style={{
@@ -929,7 +929,7 @@ export const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
                     <div
                       onPointerDown={(e) => e.stopPropagation()}
                       onMouseDown={(e) => e.preventDefault()}
-                      className="absolute -top-8 left-0 flex items-center gap-0.5 bg-slate-900 text-white rounded-md px-1 py-0.5 shadow-md z-30"
+                      className="absolute -top-8 left-0 flex items-center gap-0.5 bg-ink text-white rounded-md px-1 py-0.5 shadow-md z-30"
                     >
                       {annot.type === 'text' && (
                         <>
@@ -986,7 +986,7 @@ export const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
                             annot.type === 'signature' || annot.type === 'check'
                           )
                         }
-                        className="absolute -right-1.5 -bottom-1.5 w-3.5 h-3.5 bg-white border-2 border-[#1D4ED8] rounded-xs cursor-nwse-resize shadow-xs z-30"
+                        className="absolute -right-1.5 -bottom-1.5 w-3.5 h-3.5 bg-white border-2 border-brand rounded-xs cursor-nwse-resize shadow-xs z-30"
                       />
                     )}
                   </>
@@ -998,7 +998,7 @@ export const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
           {/* Live Draft Highlight / Whiteout Preview */}
           {draftRect && (
             <div
-              className="absolute pointer-events-none border border-[#1D4ED8]"
+              className="absolute pointer-events-none border border-brand"
               style={{
                 left: draftRect.x * scale,
                 top: draftRect.y * scale,
