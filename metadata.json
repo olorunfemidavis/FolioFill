@@ -1,0 +1,8 @@
+{
+  "name": "FolioFill",
+  "description": "Free, private browser-based PDF editor and form filler. Upload any PDF, write, check, highlight, whiteout, sign, and download instantly with no login.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
