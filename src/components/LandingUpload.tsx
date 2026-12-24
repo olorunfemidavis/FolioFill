@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { FileUp, FileText, ClipboardList, FilePlus2, ArrowRight, ShieldCheck } from 'lucide-react';
+import { FileUp, ArrowRight, ShieldCheck } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import type { SamplePdfKind } from '../utils/samplePdfs';
 
@@ -111,36 +111,12 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             FolioFill
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => onOpenSample('agreement')}
-              className="hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Sample Contract
-            </button>
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => onOpenSample('intake')}
-              className="hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Sample Form
-            </button>
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => onOpenSample('blank')}
-              className="hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Blank Page
-            </button>
-            <a
-              href="#how-it-works"
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-            >
-              How It Works
+          <nav className="hidden sm:flex items-center gap-7 text-sm font-medium text-slate-600">
+            <a href="#how-it-works" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">
+              How it works
+            </a>
+            <a href="#questions" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">
+              Questions
             </a>
           </nav>
 
@@ -191,7 +167,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
           </div>
 
           {/* Right Primary Anchor: Tactile Dropzone Sheet */}
-          <div className="lg:col-span-6 flex">
+          <div className="lg:col-span-6 flex flex-col">
             <div
               role="button"
               tabIndex={0}
@@ -252,77 +228,27 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
                 </p>
               )}
             </div>
-          </div>
-        </section>
-
-        {/* Instant Sample Documents Strip */}
-        <section id="samples" className="border-t border-slate-200/90 pt-10">
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
-            <h2 className="text-base font-semibold text-slate-900">
-              Try instantly with a sample PDF
-            </h2>
-            <p className="text-xs text-slate-500">
-              Generated locally in memory. Test typing, checkboxes, whiteout, and signing right away.
+            <p className="mt-4 text-sm text-slate-500 text-center">
+              No PDF to hand?{' '}
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => onOpenSample('agreement')}
+                className="font-medium text-brand hover:underline cursor-pointer disabled:opacity-60"
+              >
+                Try a sample
+              </button>{' '}
+              or{' '}
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => onOpenSample('blank')}
+                className="font-medium text-brand hover:underline cursor-pointer disabled:opacity-60"
+              >
+                start with a blank page
+              </button>
+              .
             </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => onOpenSample('agreement')}
-              className="group text-left bg-surface border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <FileText className="w-5 h-5 text-slate-700 group-hover:text-brand transition-colors" />
-                <span className="text-xs font-mono text-slate-400 tabular-nums">2 pages</span>
-              </div>
-              <div className="text-sm font-semibold text-slate-900 mb-1">
-                Service Agreement
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Fillable contract fields, scope checkboxes, amendment lines, and dual signature
-                blocks.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => onOpenSample('intake')}
-              className="group text-left bg-surface border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <ClipboardList className="w-5 h-5 text-slate-700 group-hover:text-brand transition-colors" />
-                <span className="text-xs font-mono text-slate-400 tabular-nums">1 page</span>
-              </div>
-              <div className="text-sm font-semibold text-slate-900 mb-1">
-                Vendor &amp; Tax Intake Form
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Structured W-9 style grid with interactive text boxes, classification checkboxes,
-                and certification line.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => onOpenSample('blank')}
-              className="group text-left bg-surface border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <FilePlus2 className="w-5 h-5 text-slate-700 group-hover:text-brand transition-colors" />
-                <span className="text-xs font-mono text-slate-400 tabular-nums">Letter</span>
-              </div>
-              <div className="text-sm font-semibold text-slate-900 mb-1">
-                Blank Letter Sheet
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Start from an empty 8.5 × 11 in page to write notes, sketch diagrams, or assemble
-                a quick signed memo.
-              </p>
-            </button>
           </div>
         </section>
 
@@ -356,8 +282,16 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
       {/* Quiet Footer */}
       <footer className="w-full border-t border-slate-200/80 bg-surface/70">
         <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <span>FolioFill · Client-side PDF filler &amp; editor</span>
-          <span>Your files never leave this device.</span>
+          <span>Your files never leave your device.</span>
+          <span>
+            Made by{' '}
+            <a
+              href="https://olorunfemidavis.com/"
+              className="font-medium text-slate-700 hover:text-brand hover:underline"
+            >
+              Olorunfemi Davis
+            </a>
+          </span>
         </div>
       </footer>
     </div>

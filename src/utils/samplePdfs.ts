@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
-export type SamplePdfKind = 'agreement' | 'intake' | 'blank';
+export type SamplePdfKind = 'agreement' | 'blank';
 
 export interface GeneratedSample {
   name: string;
@@ -27,109 +27,6 @@ export async function generateSamplePdf(kind: SamplePdfKind): Promise<GeneratedS
     pdfDoc.addPage([612, 792]); // US Letter
     const bytes = await pdfDoc.save();
     return { name: 'Untitled-Document.pdf', bytes };
-  }
-
-  if (kind === 'intake') {
-    const page = pdfDoc.addPage([612, 792]);
-    const form = pdfDoc.getForm();
-    const { width, height } = page.getSize();
-
-    // Header band
-    page.drawRectangle({ x: 0, y: height - 92, width, height: 92, color: fillTint });
-    page.drawLine({ start: { x: 0, y: height - 92 }, end: { x: width, y: height - 92 }, thickness: 1, color: rule });
-
-    page.drawText('VENDOR & TAXPAYER INTAKE FORM', {
-      x: 48,
-      y: height - 44,
-      size: 16,
-      font: sansBold,
-      color: ink,
-    });
-    page.drawText('Form V-104  |  Complete fillable fields or write directly anywhere on the page', {
-      x: 48,
-      y: height - 64,
-      size: 9.5,
-      font: sans,
-      color: muted,
-    });
-
-    let y = height - 130;
-
-    // Section 1
-    page.drawText('1. Legal Entity Details', { x: 48, y, size: 11.5, font: sansBold, color: accent });
-    y -= 24;
-
-    const addTextField = (label: string, name: string, fx: number, fy: number, fw: number, fh = 24) => {
-      page.drawText(label, { x: fx, y: fy + fh + 5, size: 8.5, font: sansBold, color: muted });
-      page.drawRectangle({ x: fx, y: fy, width: fw, height: fh, borderColor: rule, borderWidth: 1, color: rgb(1, 1, 1) });
-      const field = form.createTextField(name);
-      field.addToPage(page, { x: fx + 2, y: fy + 2, width: fw - 4, height: fh - 4, borderWidth: 0 });
-    };
-
-    addTextField('Full Legal Name or Business Name', 'legal_name', 48, y - 24, 330);
-    addTextField('Tax ID / EIN', 'tax_id', 394, y - 24, 170);
-    y -= 66;
-
-    addTextField('Street Address', 'street_address', 48, y - 24, 516);
-    y -= 66;
-
-    addTextField('City', 'city', 48, y - 24, 210);
-    addTextField('State / Province', 'state', 274, y - 24, 130);
-    addTextField('Postal Code', 'postal_code', 420, y - 24, 144);
-    y -= 74;
-
-    // Section 2: Tax classification checkboxes
-    page.drawText('2. Entity Classification (Check one)', { x: 48, y, size: 11.5, font: sansBold, color: accent });
-    y -= 28;
-
-    const classes = [
-      { id: 'class_individual', label: 'Individual / Sole Proprietor' },
-      { id: 'class_llc', label: 'Limited Liability Company (LLC)' },
-      { id: 'class_corp', label: 'C Corporation / S Corporation' },
-      { id: 'class_partnership', label: 'Partnership / Non-Profit' },
-    ];
-
-    classes.forEach((cls, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const cx = 48 + col * 260;
-      const cy = y - row * 28;
-      const cb = form.createCheckBox(cls.id);
-      cb.addToPage(page, { x: cx, y: cy, width: 14, height: 14, borderColor: muted, borderWidth: 1 });
-      page.drawText(cls.label, { x: cx + 22, y: cy + 3, size: 10, font: sans, color: ink });
-    });
-
-    y -= 84;
-
-    // Section 3: Banking / Remittance Notes (plain lines for freehand text tool)
-    page.drawText('3. Remittance Contact & Payment Instructions', { x: 48, y, size: 11.5, font: sansBold, color: accent });
-    y -= 24;
-
-    addTextField('Accounts Receivable Email', 'billing_email', 48, y - 24, 290);
-    addTextField('Phone Number', 'billing_phone', 354, y - 24, 210);
-    y -= 68;
-
-    page.drawText('Additional Notes (use the Text tool to type below)', { x: 48, y, size: 8.5, font: sansBold, color: muted });
-    page.drawRectangle({ x: 48, y: y - 74, width: 516, height: 66, borderColor: rule, borderWidth: 1, color: fillTint });
-
-    // Section 4: Signature block
-    y -= 120;
-    page.drawLine({ start: { x: 48, y: y + 26 }, end: { x: 564, y: y + 26 }, thickness: 0.75, color: rule });
-    page.drawText('4. Certification & Authorized Signature', { x: 48, y: y + 6, size: 11.5, font: sansBold, color: accent });
-    page.drawText(
-      'Under penalties of perjury, I certify that the information provided on this form is accurate and complete.',
-      { x: 48, y: y - 14, size: 9, font: sans, color: muted }
-    );
-
-    const sigY = y - 72;
-    page.drawLine({ start: { x: 48, y: sigY }, end: { x: 350, y: sigY }, thickness: 1, color: ink });
-    page.drawText('Authorized Signature (use Sign tool)', { x: 48, y: sigY - 14, size: 8.5, font: sans, color: muted });
-
-    page.drawLine({ start: { x: 390, y: sigY }, end: { x: 564, y: sigY }, thickness: 1, color: ink });
-    page.drawText('Date (use Date tool)', { x: 390, y: sigY - 14, size: 8.5, font: sans, color: muted });
-
-    const bytes = await pdfDoc.save();
-    return { name: 'Vendor-Tax-Intake-Form.pdf', bytes };
   }
 
   // Default: 2-page Freelance Service Agreement
