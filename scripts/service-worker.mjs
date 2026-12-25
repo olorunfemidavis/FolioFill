@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const dist = new URL('../dist/', import.meta.url);
-const KEEP = /^(assets\/[^/]+\.(js|mjs|css|woff2)|assets\/pdfjs-[^/]+\/(wasm\/.+\.wasm|standard_fonts\/.+\.(pfb|ttf))|icons\/icon-(256|512)\.png|icon-192\.png|favicon\.ico|manifest\.webmanifest|privacy\.html|index\.html)$/;
+const KEEP = /^(assets\/[^/]+\.(js|mjs|css|woff2)|assets\/pdfjs-[^/]+\/(wasm\/.+\.wasm|standard_fonts\/.+\.(pfb|ttf))|icons\/icon-(256|512)\.png|icon-192\.png|favicon\.ico|manifest\.webmanifest|(privacy|questions)\.html|index\.html)$/;
 
 const names = (await readdir(dist, { recursive: true }))
   .map((name) => name.replaceAll('\\', '/'))

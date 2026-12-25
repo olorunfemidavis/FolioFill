@@ -1,47 +1,20 @@
 import React, { useRef, useState } from 'react';
-import { FileUp, ArrowRight, ShieldCheck } from 'lucide-react';
+import { FileUp, ArrowRight } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import type { SamplePdfKind } from '../utils/samplePdfs';
 
 const STEPS = [
   {
     title: 'Open your PDF',
-    text: 'Drop in a form, contract or scanned page. It opens on your device and is not uploaded.',
+    text: 'Drop in a form, contract or scanned page.',
   },
   {
     title: 'Fill, write and sign',
-    text: 'Complete form fields, type anywhere, add dates and checkmarks, highlight, draw, or place your signature.',
+    text: 'Type anywhere, tick boxes and add your signature.',
   },
   {
     title: 'Download the result',
-    text: 'Save the finished PDF straight away, with no watermark and no account.',
-  },
-];
-
-const QUESTIONS = [
-  {
-    q: 'Is FolioFill free?',
-    a: 'Yes. Every tool is free, with no account, no watermark and no trial.',
-  },
-  {
-    q: 'Are my PDFs uploaded anywhere?',
-    a: 'No. Your PDF is opened, edited and saved inside your browser, so it never leaves your device.',
-  },
-  {
-    q: 'Can I sign a PDF online without an account?',
-    a: 'Yes. Draw your signature, type it or upload an image of it, then click the page to place it.',
-  },
-  {
-    q: 'Can I fill in a PDF that is not a form?',
-    a: 'Yes. Choose the Text tool and click anywhere on the page to type, including on scanned documents.',
-  },
-  {
-    q: 'Does whiteout permanently remove text?',
-    a: 'No. It covers the text, but the original stays in the file and can still be copied. Do not use it to hide private information.',
-  },
-  {
-    q: 'Can I edit a password-protected PDF?',
-    a: 'Not directly. Remove the password or editing restrictions first, then open the file here.',
+    text: 'Save the finished PDF, with no watermark.',
   },
 ];
 
@@ -115,7 +88,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             <a href="#how-it-works" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">
               How it works
             </a>
-            <a href="#questions" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">
+            <a href="/questions.html" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">
               Questions
             </a>
           </nav>
@@ -148,22 +121,9 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             >
               Edit, fill and sign PDFs in your browser.
             </h1>
-            <p className="text-base text-slate-600 leading-relaxed max-w-[52ch] mb-8">
-              Type directly onto contracts and applications, fill existing form fields, stamp
-              checkmarks, draw or type signatures, mask typos with whiteout, and export a clean
-              PDF, with zero sign-up, zero watermarks, and zero server uploads.
+            <p className="text-base text-slate-600 leading-relaxed max-w-[52ch]">
+              Free, with no account. Your files stay on your device.
             </p>
-
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 pt-6 border-t border-slate-200/90">
-              <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
-                <ShieldCheck className="w-3.5 h-3.5 text-brand" />
-                Runs 100% in your browser
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>No login required</span>
-              <span aria-hidden="true">·</span>
-              <span>No paid APIs or limits</span>
-            </div>
           </div>
 
           {/* Right Primary Anchor: Tactile Dropzone Sheet */}
@@ -210,8 +170,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
                     : 'Drop a PDF here, or click to browse'}
               </h2>
               <p className="text-sm text-slate-500 max-w-sm mb-6">
-                Supports fillable PDF forms, scanned documents, contracts, tax sheets, and multi-page
-                files.
+                Forms, contracts and scans all work.
               </p>
 
               <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] text-white text-sm font-medium whitespace-nowrap">
@@ -265,24 +224,11 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             ))}
           </ol>
         </section>
-
-        <section id="questions" className="border-t border-slate-200/90 pt-10">
-          <h2 className="text-xl font-semibold text-slate-900 mb-6">Common questions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-7">
-            {QUESTIONS.map(({ q, a }) => (
-              <div key={q}>
-                <h3 className="text-sm font-semibold text-slate-900 mb-1.5">{q}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
       </main>
 
       {/* Quiet Footer */}
       <footer className="w-full border-t border-slate-200/80 bg-surface/70">
         <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <span>Your files never leave your device.</span>
           <span>
             Made by{' '}
             <a
@@ -300,6 +246,10 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
               className="font-medium text-slate-700 hover:text-brand hover:underline"
             >
               GitHub
+            </a>
+            {' · '}
+            <a href="/questions.html" className="font-medium text-slate-700 hover:text-brand hover:underline">
+              Questions
             </a>
             {' · '}
             <a href="/privacy.html" className="font-medium text-slate-700 hover:text-brand hover:underline">

@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
 
   // Pages: the latest version when online, the saved one when not
   if (request.mode === 'navigate') {
-    const saved = url.pathname === '/privacy.html' ? '/privacy.html' : '/';
+    const saved = ['/privacy.html', '/questions.html'].includes(url.pathname) ? url.pathname : '/';
     event.respondWith(fetch(request).catch(() => caches.open(CACHE).then((cache) => cache.match(saved))));
     return;
   }

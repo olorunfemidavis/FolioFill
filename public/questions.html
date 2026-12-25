@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Common Questions | FolioFill</title>
+    <meta name="description" content="Is FolioFill free, are PDFs uploaded, and can you sign without an account? Short answers about filling and signing PDFs." />
+    <link rel="canonical" href="https://folio-fill.web.app/questions.html" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <script>
+      // Set the theme before the first paint: the saved choice, or the system theme
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('foliofill-theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+    <style>
+      :root { color-scheme: light; --bg: #f4f5f7; --card: #fff; --text: #334155; --head: #0f172a; --link: #1d4ed8; --line: #e2e8f0; }
+      :root.dark { color-scheme: dark; --bg: #0f141d; --card: #171d28; --text: #b6c1d1; --head: #f1f5f9; --link: #8fb0ff; --line: #2f3949; }
+      body { margin: 0; padding: 32px 16px; background: var(--bg); color: var(--text); font: 16px/1.65 "Segoe UI", system-ui, sans-serif; }
+      main { max-width: 680px; margin: auto; padding: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+      h1, h2 { color: var(--head); line-height: 1.25; }
+      h1 { margin-top: 12px; }
+      h2 { margin: 28px 0 6px; font-size: 1.1rem; }
+      p { margin: 6px 0; }
+      a { color: var(--link); }
+      small { opacity: 0.85; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/">Back to FolioFill</a>
+      <h1>Common questions</h1>
+
+      <h2>Is FolioFill free?</h2>
+      <p>Yes. Every tool is free, with no account, no watermark and no trial.</p>
+
+      <h2>Are my PDFs uploaded anywhere?</h2>
+      <p>No. Your PDF is opened, edited and saved inside your browser, so it never leaves your device.</p>
+
+      <h2>Can I sign a PDF online without an account?</h2>
+      <p>Yes. Draw your signature, type it or upload an image of it, then click the page to place it.</p>
+
+      <h2>Can I fill in a PDF that is not a form?</h2>
+      <p>Yes. Choose the Text tool and click anywhere on the page to type, including on scanned documents.</p>
+
+      <h2>Does whiteout permanently remove text?</h2>
+      <p>No. It covers the text, but the original stays in the file and can still be copied. Do not use it to hide private information.</p>
+
+      <h2>Can I edit a password-protected PDF?</h2>
+      <p>Not directly. Remove the password or editing restrictions first, then open the file here.</p>
+
+      <h2>Something else?</h2>
+      <p>Ask on <a href="https://github.com/olorunfemidavis/FolioFill/issues">GitHub</a>, or read the <a href="/privacy.html">privacy page</a>.</p>
+    </main>
+  </body>
+</html>
