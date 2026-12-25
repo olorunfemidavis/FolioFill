@@ -32,6 +32,14 @@
         document.documentElement.classList.toggle('dark', dark);
       })();
     </script>
+    <script>
+      // Keeps a copy of the app on the device, so it opens without a connection. Only builds have sw.js
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function (err) { console.warn(err); });
+        });
+      }
+    </script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",

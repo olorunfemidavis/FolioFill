@@ -8,6 +8,7 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#101729",
   "theme_color": "#171d28",
   "categories": [
@@ -81,6 +82,43 @@
       "sizes": "620x300",
       "type": "image/png",
       "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/1-open-a-pdf.png",
+      "sizes": "1366x768",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Open a PDF, or start with a sample"
+    },
+    {
+      "src": "/screenshots/2-fill-in-forms.png",
+      "sizes": "1366x768",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Fill in PDF forms"
+    },
+    {
+      "src": "/screenshots/3-create-a-signature.png",
+      "sizes": "1366x768",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Draw, type or upload a signature"
+    },
+    {
+      "src": "/screenshots/4-sign-in-dark-mode.png",
+      "sizes": "1366x768",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Sign the page, in light or dark mode"
+    },
+    {
+      "src": "/screenshots/5-on-a-phone.png",
+      "sizes": "824x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Edit PDFs on a phone"
     }
   ],
   "launch_handler": {
