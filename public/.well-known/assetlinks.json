@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.olorunfemidavis.foliofill",
+      "sha256_cert_fingerprints": [
+        "9A:A3:2D:AD:F8:65:27:DF:AE:F3:10:5D:C6:AE:16:CB:FE:DB:F1:FA:1F:AD:B1:AF:D7:02:CA:3A:2A:48:CA:6B"
+      ]
+    }
+  }
+]
