@@ -31,6 +31,7 @@ import { SignatureModal } from './components/SignatureModal';
 import {
   exportEditedPdf,
   getEffectivePageSize,
+  rotateAnnotationClockwise,
   loadPdfDocument,
   ProtectedPdfError,
 } from './utils/pdfEngine';
@@ -120,6 +121,9 @@ export default function App() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const toastTimerRef = useRef<number | null>(null);
+  /** The form field being filled in, so typing in it is undone as one step */
+  const lastFormFieldRef = useRef<string | null>(null);
+  const hasUnsavedEditsRef = useRef<boolean>(false);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -153,13 +157,15 @@ export default function App() {
         }
         setOriginalBytes(bytes);
         setPdfProxy(loaded.pdfProxy);
-        setDocName(filename.endsWith('.pdf') ? filename : `${filename}.pdf`);
+        setDocName(`${filename.replace(/\.pdf$/i, '')}.pdf`);
         setPages(loaded.pages);
         setFormWidgets(loaded.formWidgets);
         setFormValues(loaded.initialFormValues);
         setAnnotations([]);
         setUndoStack([]);
         setRedoStack([]);
+        lastFormFieldRef.current = null;
+        hasUnsavedEditsRef.current = false;
         setSelectedId(null);
         setEditingTextId(null);
         setActivePageId(loaded.pages[0]?.id ?? null);
@@ -188,17 +194,49 @@ export default function App() {
     [pdfProxy, computeFitWidthScale, showToast]
   );
 
+  // Closing the window or tab with edits that were never downloaded asks first
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedEditsRef.current) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
+
+  const confirmDiscardEdits = useCallback(
+    () =>
+      !hasUnsavedEditsRef.current ||
+      window.confirm('You have edits that are not downloaded yet. Leave this PDF and lose them?'),
+    []
+  );
+
   const handleFileSelected = useCallback(
     async (file: File) => {
       if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
         setLoadError('Please choose a PDF (.pdf) file.');
         return;
       }
+      if (!confirmDiscardEdits()) return;
       const buffer = await file.arrayBuffer();
       await openPdfBytes(new Uint8Array(buffer), file.name);
     },
-    [openPdfBytes]
+    [openPdfBytes, confirmDiscardEdits]
   );
+
+  // Opens the PDF when the installed app is started from a file ("Open with FolioFill")
+  const openLaunchedFileRef = useRef(handleFileSelected);
+  openLaunchedFileRef.current = handleFileSelected;
+  useEffect(() => {
+    window.launchQueue?.setConsumer(async ({ files }) => {
+      if (!files?.length) return;
+      try {
+        await openLaunchedFileRef.current(await files[0].getFile());
+      } catch (err) {
+        console.error(err);
+        setLoadError('Could not open that file. Please choose it here instead.');
+      }
+    });
+  }, []);
 
   const handleOpenSample = useCallback(
     async (kind: SamplePdfKind) => {
@@ -218,6 +256,8 @@ export default function App() {
 
   // History helpers
   const pushHistory = useCallback(() => {
+    lastFormFieldRef.current = null;
+    hasUnsavedEditsRef.current = true;
     setUndoStack((prev) => [
       ...prev.slice(-39),
       {
@@ -230,6 +270,8 @@ export default function App() {
   }, [annotations, formValues, pages]);
 
   const handleUndo = useCallback(() => {
+    lastFormFieldRef.current = null;
+    hasUnsavedEditsRef.current = true;
     setUndoStack((prev) => {
       if (prev.length === 0) return prev;
       const last = prev[prev.length - 1];
@@ -251,6 +293,8 @@ export default function App() {
   }, [annotations, formValues, pages]);
 
   const handleRedo = useCallback(() => {
+    lastFormFieldRef.current = null;
+    hasUnsavedEditsRef.current = true;
     setRedoStack((prev) => {
       if (prev.length === 0) return prev;
       const next = prev[prev.length - 1];
@@ -294,6 +338,7 @@ export default function App() {
   const handleUpdateAnnotation = useCallback(
     (id: string, patch: Partial<PdfAnnotation>, commitHistory = true) => {
       if (commitHistory) pushHistory();
+      hasUnsavedEditsRef.current = true;
       setAnnotations((prev) =>
         prev.map((a) => (a.id === id ? ({ ...a, ...patch } as PdfAnnotation) : a))
       );
@@ -352,20 +397,28 @@ export default function App() {
   );
 
   const handleFormValueChange = useCallback((fieldName: string, value: string | boolean) => {
+    if (typeof value === 'boolean' || lastFormFieldRef.current !== fieldName) pushHistory();
+    lastFormFieldRef.current = fieldName;
     setFormValues((prev) => ({ ...prev, [fieldName]: value }));
-  }, []);
+  }, [pushHistory]);
 
   // Page management
   const handleRotatePage = useCallback(
     (pageId: string) => {
+      const page = pages.find((p) => p.id === pageId);
+      if (!page) return;
       pushHistory();
+      const size = getEffectivePageSize(page);
+      setAnnotations((prev) =>
+        prev.map((a) => (a.pageId === pageId ? rotateAnnotationClockwise(a, size) : a))
+      );
       setPages((prev) =>
         prev.map((p) =>
           p.id === pageId ? { ...p, addedRotation: (p.addedRotation + 90) % 360 } : p
         )
       );
     },
-    [pushHistory]
+    [pages, pushHistory]
   );
 
   const handleDeletePage = useCallback(
@@ -459,6 +512,7 @@ export default function App() {
       document.body.removeChild(a);
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 
+      hasUnsavedEditsRef.current = false;
       showToast(`Downloaded ${downloadFilename}`);
     } catch (err) {
       console.error(err);
@@ -686,6 +740,8 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
+              if (!confirmDiscardEdits()) return;
+              hasUnsavedEditsRef.current = false;
               setOriginalBytes(null);
               setPdfProxy(null);
               setPages([]);

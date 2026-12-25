@@ -773,7 +773,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </div>
             <div className="flex justify-between">
               <span>Undo / Redo</span>
-              <span className="font-mono">⌘Z / ⇧⌘Z</span>
+              <span className="font-mono">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘Z / ⇧⌘Z' : 'Ctrl+Z / Ctrl+Y'}</span>
             </div>
             <div className="flex justify-between">
               <span>Nudge / Delete</span>

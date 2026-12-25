@@ -21,6 +21,9 @@ import type {
 // Configure local bundled worker: 100% client-side, zero external CDN dependencies
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
+// Scan decoders, Asian character maps and stand-in fonts, copied into the build by vite.config.ts
+const PDFJS_FILES = `/assets/pdfjs-${pdfjsLib.version}`;
+
 /** Thrown for PDFs with a password or editing restrictions, which pdf-lib cannot save correctly. */
 export class ProtectedPdfError extends Error {
   constructor() {
@@ -44,6 +47,9 @@ export async function loadPdfDocument(bytes: Uint8Array): Promise<LoadedPdfResul
   const loadingTask = pdfjsLib.getDocument({
     data: bytes.slice(),
     useSystemFonts: true,
+    wasmUrl: new URL(`${PDFJS_FILES}/wasm/`, window.location.origin).href,
+    cMapUrl: new URL(`${PDFJS_FILES}/cmaps/`, window.location.origin).href,
+    standardFontDataUrl: new URL(`${PDFJS_FILES}/standard_fonts/`, window.location.origin).href,
   });
 
   let pdfProxy: pdfjsLib.PDFDocumentProxy;
@@ -216,6 +222,30 @@ export function getEffectivePageSize(page: PageMeta): { width: number; height: n
   return { width: page.baseWidth, height: page.baseHeight };
 }
 
+/**
+ * Turns an item with its page, 90 degrees clockwise, so it stays over the same content.
+ * Text, ticks and signatures stay upright and keep their centre.
+ */
+export function rotateAnnotationClockwise(
+  annot: PdfAnnotation,
+  page: { width: number; height: number }
+): PdfAnnotation {
+  const { x, y, width, height } = annot;
+  if (annot.type === 'highlight' || annot.type === 'whiteout' || annot.type === 'draw') {
+    const turned = { x: page.height - (y + height), y: x, width: height, height: width };
+    return annot.type === 'draw'
+      ? { ...annot, ...turned, points: annot.points.map((p) => ({ x: page.height - p.y, y: p.x })) }
+      : { ...annot, ...turned };
+  }
+  const left = page.height - (y + height / 2) - width / 2;
+  const top = x + width / 2 - height / 2;
+  return {
+    ...annot,
+    x: Math.max(0, Math.min(page.height - width, left)),
+    y: Math.max(0, Math.min(page.width - height, top)),
+  };
+}
+
 function hexToRgb(hex: string) {
   const clean = hex.replace('#', '');
   const full =
@@ -314,16 +344,25 @@ function canEncodeWinAnsi(font: PDFFont, text: string): boolean {
  */
 async function rasterizeUnicodeTextToPng(
   annot: TextAnnotation,
-  lines: string[]
+  rawLines: string[]
 ): Promise<{ bytes: Uint8Array; width: number; height: number }> {
   const scale = 3;
   const lineHeight = annot.fontSize * 1.25;
   const paddingX = 2;
   const paddingY = 2;
   const width = Math.max(annot.width, 40);
-  const height = Math.max(annot.height, lines.length * lineHeight + paddingY * 2);
+  const weight = annot.bold ? 'bold' : 'normal';
+  const style = annot.italic ? 'italic' : 'normal';
+  const cssFont = `${style} ${weight} ${annot.fontSize}px ${getCssFontFamily(annot.fontFamily)}`;
 
   const canvas = document.createElement('canvas');
+  const measure = canvas.getContext('2d')!;
+  measure.font = cssFont;
+  const lines = rawLines.flatMap((line) =>
+    wrapLineToWidth(line, (text) => measure.measureText(text).width, width - paddingX * 2)
+  );
+  const height = Math.max(annot.height, lines.length * lineHeight + paddingY * 2);
+
   canvas.width = Math.ceil(width * scale);
   canvas.height = Math.ceil(height * scale);
   const ctx = canvas.getContext('2d')!;
@@ -335,9 +374,7 @@ async function rasterizeUnicodeTextToPng(
   }
 
   ctx.fillStyle = annot.color;
-  const weight = annot.bold ? 'bold' : 'normal';
-  const style = annot.italic ? 'italic' : 'normal';
-  ctx.font = `${style} ${weight} ${annot.fontSize}px ${getCssFontFamily(annot.fontFamily)}`;
+  ctx.font = cssFont;
   ctx.textBaseline = 'top';
 
   lines.forEach((line, idx) => {
@@ -350,32 +387,31 @@ async function rasterizeUnicodeTextToPng(
   return { bytes: new Uint8Array(arrBuf), width, height };
 }
 
-function wrapLineToWidth(line: string, font: PDFFont, fontSize: number, maxWidth: number): string[] {
+/** Wraps a line the way the editor shows it, splitting any word too long for the box. */
+function wrapLineToWidth(line: string, widthOf: (text: string) => number, maxWidth: number): string[] {
   if (!line) return [''];
   if (maxWidth <= 20) return [line];
 
-  const words = line.split(' ');
   const result: string[] = [];
   let current = '';
 
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    let width = 0;
-    try {
-      width = font.widthOfTextAtSize(candidate, fontSize);
-    } catch {
-      return [line];
-    }
-    if (width > maxWidth && current) {
-      result.push(current);
-      current = word;
-    } else {
+  for (const [index, word] of line.split(' ').entries()) {
+    const candidate = index > 0 ? `${current} ${word}` : word;
+    if (widthOf(candidate) <= maxWidth) {
       current = candidate;
+      continue;
+    }
+    if (current.trim()) result.push(current);
+    current = '';
+    for (const { segment } of new Intl.Segmenter().segment(word)) {
+      if (current && widthOf(current + segment) > maxWidth) {
+        result.push(current);
+        current = '';
+      }
+      current += segment;
     }
   }
-  if (current || result.length === 0) {
-    result.push(current);
-  }
+  result.push(current);
   return result;
 }
 
@@ -723,13 +759,25 @@ export async function exportEditedPdf(
         continue;
       }
 
+      const paddingX = 2;
+      const paddingY = 2;
+      const lineHeight = annot.fontSize * 1.25;
+      const wrappedLines = rawLines.flatMap((line) =>
+        wrapLineToWidth(
+          line,
+          (text) => font.widthOfTextAtSize(text, annot.fontSize),
+          annot.width - paddingX * 2
+        )
+      );
+
       // Draw optional opaque white mask behind text
       if (annot.backgroundColor !== 'transparent') {
+        const maskHeight = Math.max(annot.height, wrappedLines.length * lineHeight + paddingY * 2);
         const origin = visualRectToPdfOrigin(
           annot.x,
           annot.y,
           annot.width,
-          annot.height,
+          maskHeight,
           cropBox,
           pageRot
         );
@@ -737,23 +785,13 @@ export async function exportEditedPdf(
           x: origin.x,
           y: origin.y,
           width: annot.width,
-          height: annot.height,
+          height: maskHeight,
           color: hexToRgb(annot.backgroundColor),
           rotate: origin.rotate,
         });
       }
 
-      const paddingX = 2;
-      const paddingY = 2;
-      const lineHeight = annot.fontSize * 1.25;
       const ascent = font.heightAtSize(annot.fontSize, { descender: false });
-      const wrappedLines: string[] = [];
-
-      for (const line of rawLines) {
-        const subLines = wrapLineToWidth(line, font, annot.fontSize, annot.width - paddingX * 2);
-        wrappedLines.push(...subLines);
-      }
-
       const color = hexToRgb(annot.color);
 
       wrappedLines.forEach((line, idx) => {

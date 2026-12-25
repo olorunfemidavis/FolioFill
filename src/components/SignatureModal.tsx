@@ -17,7 +17,7 @@ const INK_COLORS = [
 ];
 
 const TYPE_STYLES = [
-  { id: 'script', label: 'Flowing Script', font: '600 64px "Caveat", cursive' },
+  { id: 'script', label: 'Flowing Script', font: '600 64px "Caveat Variable", cursive' },
   { id: 'italic', label: 'Executive Serif', font: 'italic 500 50px Georgia, "Times New Roman", serif' },
   { id: 'clean', label: 'Clean Initials', font: '600 46px "DM Sans", sans-serif' },
 ];

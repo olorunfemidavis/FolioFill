@@ -1,12 +1,18 @@
 @import "tailwindcss";
+/* Fonts ship with the app, so it works offline and makes no outside requests */
+@import "@fontsource-variable/caveat/wght.css";
+@import "@fontsource-variable/dm-sans/opsz.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans Variable", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-signature: "Caveat", cursive;
+  --font-signature: "Caveat Variable", cursive;
 
   --color-app: #f4f5f7;
   --color-surface: #ffffff;

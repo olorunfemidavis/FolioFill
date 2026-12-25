@@ -14,6 +14,7 @@ A free PDF editor and form filler that runs in your browser. Open a PDF, write o
 - **Manage pages:** rotate, delete or add a blank page
 - **Undo and redo**
 - **Light and dark themes** that follow your system until you choose one
+- **Install it and work offline** from Edge or Chrome, then open PDFs with a right-click on Windows
 
 ### Shortcuts
 
@@ -28,7 +29,7 @@ A free PDF editor and form filler that runs in your browser. Open a PDF, write o
 
 ## Privacy
 
-PDFs are opened, edited and saved in your browser. There is no server and nothing is uploaded. The only outside requests are for fonts from Google Fonts.
+PDFs are opened, edited and saved in your browser. There is no server and nothing is uploaded. The fonts are included, so the app makes no requests to other sites. Read the [privacy page](https://folio-fill.web.app/privacy.html).
 
 ## Know the limits
 

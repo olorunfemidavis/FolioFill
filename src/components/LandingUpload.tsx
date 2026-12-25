@@ -301,6 +301,10 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             >
               GitHub
             </a>
+            {' · '}
+            <a href="/privacy.html" className="font-medium text-slate-700 hover:text-brand hover:underline">
+              Privacy
+            </a>
           </span>
         </div>
       </footer>
