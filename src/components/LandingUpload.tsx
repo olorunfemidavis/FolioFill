@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FileUp, ArrowRight } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import type { SamplePdfKind } from '../utils/samplePdfs';
@@ -33,6 +33,14 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [showStoreLink, setShowStoreLink] = useState(false);
+
+  // Only for browsers on Windows. The installed apps load this same page and do not need the link.
+  useEffect(() => {
+    setShowStoreLink(
+      /Windows NT/.test(navigator.userAgent) && window.matchMedia('(display-mode: browser)').matches,
+    );
+  }, []);
 
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -255,6 +263,19 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             <a href="/privacy.html" className="font-medium text-slate-700 hover:text-brand hover:underline">
               Privacy
             </a>
+            {showStoreLink && (
+              <>
+                {' · '}
+                <a
+                  href="https://apps.microsoft.com/detail/9NJX5F152LZ0"
+                  target="_blank"
+                  rel="noopener"
+                  className="font-medium text-slate-700 hover:text-brand hover:underline"
+                >
+                  Microsoft Store
+                </a>
+              </>
+            )}
           </span>
         </div>
       </footer>

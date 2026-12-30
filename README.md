@@ -4,6 +4,8 @@ A free PDF editor and form filler that runs in your browser. Open a PDF, write o
 
 **Live app:** [folio-fill.web.app](https://folio-fill.web.app/)
 
+**Windows app:** [Get it from the Microsoft Store](https://apps.microsoft.com/detail/9NJX5F152LZ0)
+
 ## What it does
 
 - **Fill forms:** text boxes, checkboxes, radio buttons and dropdowns already in the PDF
