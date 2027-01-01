@@ -4,8 +4,10 @@ import { packagedFonts } from '@docx-editor.dev/fonts';
 import { DocxEditor, useFonts, type DocxEditorRef } from '@docx-editor.dev/react';
 import '@docx-editor.dev/core/styles/editor.css';
 import './WordEditor.css';
+import { FIT_PAGE, PhoneZoom } from './PhoneZoom';
 import { ThemeToggle } from './ThemeToggle';
 import { DOCX_MIME, downloadBytes } from '../utils/fileKind';
+import { restoreFormBoxes, simplifyFormBoxes } from '../utils/formBoxes';
 
 interface WordEditorProps {
   bytes: Uint8Array;
@@ -30,6 +32,20 @@ function useIsDark(): boolean {
   return isDark;
 }
 
+// The height covers phones held sideways
+const PHONE_SCREEN = '(max-width: 767px), (max-height: 500px)';
+
+function useIsPhone(): boolean {
+  const [isPhone, setIsPhone] = useState(() => window.matchMedia(PHONE_SCREEN).matches);
+  useEffect(() => {
+    const query = window.matchMedia(PHONE_SCREEN);
+    const update = () => setIsPhone(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return isPhone;
+}
+
 /** Edits a Word document and saves it as .docx. Loaded only when a Word file is opened. */
 export default function WordEditor({
   bytes,
@@ -45,6 +61,8 @@ export default function WordEditor({
   const [isSaving, setIsSaving] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const isDark = useIsDark();
+  const isPhone = useIsPhone();
+  const [editorBytes] = useState(() => simplifyFormBoxes(bytes));
   // Only the fonts shipped with the app. Do not add googleFonts(): it contacts Google
   const fonts = useFonts(packagedFonts());
 
@@ -55,7 +73,7 @@ export default function WordEditor({
       const saved = await editorRef.current?.save();
       if (!saved) throw new Error('The Word editor returned no file');
       const filename = `${name.trim() || 'document'}-edited.docx`;
-      downloadBytes(saved, filename, DOCX_MIME);
+      downloadBytes(restoreFormBoxes(new Uint8Array(saved)), filename, DOCX_MIME);
       onDownloaded(filename);
     } catch (err) {
       console.error(err);
@@ -123,9 +141,12 @@ export default function WordEditor({
       <div className="flex-1 min-h-0">
         <DocxEditor
           ref={editorRef}
-          document={bytes}
+          document={editorBytes}
           fonts={fonts}
           mode="edit"
+          rulers={!isPhone}
+          navigation={!isPhone}
+          zoomMode={isPhone ? FIT_PAGE : 'auto'}
           colorMode={isDark ? 'dark' : 'light'}
           menu={{
             onOpen: onOpenFile,
@@ -150,7 +171,9 @@ export default function WordEditor({
             // Opening the document also reports a change, with a source
             if (!change.source) onEdited();
           }}
-        />
+        >
+          {isPhone && <PhoneZoom />}
+        </DocxEditor>
       </div>
     </>
   );
