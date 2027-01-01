@@ -8,6 +8,7 @@ import { FIT_PAGE, PhoneZoom } from './PhoneZoom';
 import { ThemeToggle } from './ThemeToggle';
 import { DOCX_MIME, downloadBytes } from '../utils/fileKind';
 import { restoreFormBoxes, simplifyFormBoxes } from '../utils/formBoxes';
+import { fixCaretAfterTap } from '../utils/tapCaret';
 
 interface WordEditorProps {
   bytes: Uint8Array;
@@ -58,6 +59,7 @@ export default function WordEditor({
   onError,
 }: WordEditorProps) {
   const editorRef = useRef<DocxEditorRef>(null);
+  const isTouchRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const isDark = useIsDark();
@@ -138,7 +140,15 @@ export default function WordEditor({
         </div>
       </header>
 
-      <div className="flex-1 min-h-0">
+      <div
+        className="flex-1 min-h-0"
+        onPointerDownCapture={(e) => {
+          isTouchRef.current = e.pointerType === 'touch';
+        }}
+        onClickCapture={(e) => {
+          if (isTouchRef.current) fixCaretAfterTap(e.target, e.clientX, e.clientY);
+        }}
+      >
         <DocxEditor
           ref={editorRef}
           document={editorBytes}
