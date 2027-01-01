@@ -7,3 +7,18 @@
 .docx-editor [data-toolbar-item^='review.'] {
   display: none;
 }
+
+/* Leaves room for the page on a phone held sideways */
+@media (max-height: 500px) {
+  .docx-editor .docx-menubar {
+    display: none;
+  }
+}
+
+/* Keeps the editor's messages above the phone zoom buttons. Same screens as PHONE_SCREEN */
+@media (max-width: 767px), (max-height: 500px) {
+  .docx-editor .docx-refusal-notice,
+  .docx-editor .docx-write-lock-notice {
+    bottom: 72px;
+  }
+}

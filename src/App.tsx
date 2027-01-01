@@ -770,7 +770,7 @@ export default function App() {
   if (wordDoc) {
     return (
       <div
-        className="h-screen w-screen overflow-hidden flex flex-col bg-app text-slate-900"
+        className="h-dvh w-screen overflow-hidden flex flex-col bg-app text-slate-900"
         // Files dropped here open, except pictures, which the Word editor inserts
         onDropCapture={(e) => {
           const file = e.dataTransfer.files?.[0];
