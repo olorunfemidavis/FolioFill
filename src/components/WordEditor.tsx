@@ -6,6 +6,7 @@ import '@docx-editor.dev/core/styles/editor.css';
 import './WordEditor.css';
 import { ThemeToggle } from './ThemeToggle';
 import { DOCX_MIME, downloadBytes } from '../utils/fileKind';
+import { restoreFormBoxes, simplifyFormBoxes } from '../utils/formBoxes';
 
 interface WordEditorProps {
   bytes: Uint8Array;
@@ -45,6 +46,7 @@ export default function WordEditor({
   const [isSaving, setIsSaving] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const isDark = useIsDark();
+  const [editorBytes] = useState(() => simplifyFormBoxes(bytes));
   // Only the fonts shipped with the app. Do not add googleFonts(): it contacts Google
   const fonts = useFonts(packagedFonts());
 
@@ -55,7 +57,7 @@ export default function WordEditor({
       const saved = await editorRef.current?.save();
       if (!saved) throw new Error('The Word editor returned no file');
       const filename = `${name.trim() || 'document'}-edited.docx`;
-      downloadBytes(saved, filename, DOCX_MIME);
+      downloadBytes(restoreFormBoxes(new Uint8Array(saved)), filename, DOCX_MIME);
       onDownloaded(filename);
     } catch (err) {
       console.error(err);
@@ -123,7 +125,7 @@ export default function WordEditor({
       <div className="flex-1 min-h-0">
         <DocxEditor
           ref={editorRef}
-          document={bytes}
+          document={editorBytes}
           fonts={fonts}
           mode="edit"
           colorMode={isDark ? 'dark' : 'light'}
