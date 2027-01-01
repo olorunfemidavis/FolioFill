@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
   checks: write
+  pull-requests: write
 
 concurrency:
   group: hosting-${{ github.ref }}
@@ -34,7 +35,18 @@ jobs:
       - name: Build
         run: bun run build
 
-      # Pull requests stop here: they are checked but never deployed.
+      # Each pull request gets its own temporary site, linked in a comment on the pull request.
+      # Forks are skipped, as they cannot read the deploy key.
+      - name: Deploy preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOLIO_FILL }}
+          expires: 7d
+          projectId: folio-fill
+
+      # The live site only changes when something reaches main.
       - name: Deploy to Firebase Hosting
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: FirebaseExtended/action-hosting-deploy@v0
