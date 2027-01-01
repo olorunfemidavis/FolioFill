@@ -1,4 +1,4 @@
-// Built from scripts/sw.template.js. It only stores the app's own files, never your PDFs.
+// Built from scripts/sw.template.js. It only stores the app's own files, never your documents.
 const CACHE = '__CACHE__';
 const FILES = ['__FILES__'];
 
@@ -29,13 +29,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Everything else: the saved copy first. Character maps are saved the first time a PDF needs one
+  // Everything else: the saved copy first. Character maps and Word fonts are saved the first time a document needs one
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const hit = await cache.match(url.pathname);
       if (hit) return hit;
       const response = await fetch(request);
-      if (response.ok && /^\/assets\/pdfjs-[^/]+\/cmaps\//.test(url.pathname)) {
+      if (response.ok && /^\/assets\/(pdfjs-[^/]+\/cmaps\/|[^/]+\.(ttf|otf)$)/.test(url.pathname)) {
         await cache.put(url.pathname, response.clone());
       }
       return response;

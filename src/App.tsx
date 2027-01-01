@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type * as pdfjsLib from 'pdfjs-dist';
 import {
   MousePointer2,
@@ -35,6 +35,7 @@ import {
   loadPdfDocument,
   ProtectedPdfError,
 } from './utils/pdfEngine';
+import { ACCEPTED_FILES, downloadBytes, getFileKind, isProtectedOrOldWord } from './utils/fileKind';
 import { generateSamplePdf, type SamplePdfKind } from './utils/samplePdfs';
 import type {
   AcroFormFieldWidget,
@@ -46,6 +47,10 @@ import type {
   ToolDefaults,
   ToolType,
 } from './types/pdf';
+
+// The Word editor is large, so it is only fetched when a Word file is opened
+const loadWordEditor = () => import('./components/WordEditor');
+const WordEditor = lazy(loadWordEditor);
 
 const INITIAL_DEFAULTS: ToolDefaults = {
   fontSize: 12,
@@ -92,6 +97,9 @@ export default function App() {
   const [formValues, setFormValues] = useState<Record<string, string | boolean>>({});
   const [annotations, setAnnotations] = useState<PdfAnnotation[]>([]);
 
+  /** The open Word document. It has its own editor, and no PDF is open at the same time */
+  const [wordDoc, setWordDoc] = useState<{ id: string; bytes: Uint8Array; name: string } | null>(null);
+
   // Undo / Redo history stacks
   const [undoStack, setUndoStack] = useState<EditorHistoryState[]>([]);
   const [redoStack, setRedoStack] = useState<EditorHistoryState[]>([]);
@@ -131,6 +139,29 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 3200);
   }, []);
 
+  // The upload screen shows loadError; the editors need a toast instead
+  const isEditing = Boolean(originalBytes || wordDoc);
+  const reportOpenError = useCallback(
+    (message: string) => {
+      setLoadError(message);
+      if (isEditing) showToast(message);
+    },
+    [isEditing, showToast]
+  );
+
+  const closeDocument = useCallback(() => {
+    hasUnsavedEditsRef.current = false;
+    void pdfProxy?.loadingTask.destroy().catch(() => {});
+    setOriginalBytes(null);
+    setPdfProxy(null);
+    setPages([]);
+    setAnnotations([]);
+    setFormWidgets([]);
+    setFormValues({});
+    setWordDoc(null);
+    setLoadError(null);
+  }, [pdfProxy]);
+
   // Compute responsive Fit-Width zoom for the loaded document
   const computeFitWidthScale = useCallback((pageList: PageMeta[]) => {
     if (pageList.length === 0) return 1.1;
@@ -155,6 +186,7 @@ export default function App() {
             // ignore
           }
         }
+        setWordDoc(null);
         setOriginalBytes(bytes);
         setPdfProxy(loaded.pdfProxy);
         setDocName(`${filename.replace(/\.pdf$/i, '')}.pdf`);
@@ -184,14 +216,12 @@ export default function App() {
           err instanceof ProtectedPdfError
             ? err.message
             : 'Could not read this PDF file. Please make sure it is a valid, uncorrupted PDF document.';
-        setLoadError(message);
-        // The upload screen shows loadError; the editor needs a toast instead
-        if (pdfProxy) showToast(message);
+        reportOpenError(message);
       } finally {
         setIsLoading(false);
       }
     },
-    [pdfProxy, computeFitWidthScale, showToast]
+    [pdfProxy, computeFitWidthScale, reportOpenError]
   );
 
   // Closing the window or tab with edits that were never downloaded asks first
@@ -206,24 +236,55 @@ export default function App() {
   const confirmDiscardEdits = useCallback(
     () =>
       !hasUnsavedEditsRef.current ||
-      window.confirm('You have edits that are not downloaded yet. Leave this PDF and lose them?'),
+      window.confirm('You have edits that are not downloaded yet. Leave this document and lose them?'),
     []
   );
 
   const handleFileSelected = useCallback(
     async (file: File) => {
-      if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        setLoadError('Please choose a PDF (.pdf) file.');
+      const kind = getFileKind(file);
+      if (!kind || kind === 'doc') {
+        reportOpenError(
+          kind === 'doc'
+            ? 'Old Word files (.doc) are not supported. In Word, save it as .docx first.'
+            : 'Please choose a PDF (.pdf) or Word (.docx) file.'
+        );
         return;
       }
       if (!confirmDiscardEdits()) return;
-      const buffer = await file.arrayBuffer();
-      await openPdfBytes(new Uint8Array(buffer), file.name);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (kind === 'pdf') {
+        await openPdfBytes(bytes, file.name);
+        return;
+      }
+      if (isProtectedOrOldWord(bytes)) {
+        reportOpenError(
+          'This Word file has a password or is in the old .doc format. In Word, remove the password or save it as .docx first.'
+        );
+        return;
+      }
+      // Check the file and load the editor first, so a failure never closes the current document
+      setIsLoading(true);
+      setLoadError(null);
+      try {
+        const [{ canOpenDocx }] = await Promise.all([import('./utils/docxCheck'), loadWordEditor()]);
+        if (!canOpenDocx(bytes)) {
+          reportOpenError('Could not read this Word file. It may be damaged, or it may not be a real .docx document.');
+          return;
+        }
+        closeDocument();
+        setWordDoc({ id: crypto.randomUUID(), bytes, name: file.name.replace(/\.docx$/i, '') });
+      } catch (err) {
+        console.error(err);
+        reportOpenError('Could not load the Word editor. Check your connection, then reload the page and try again.');
+      } finally {
+        setIsLoading(false);
+      }
     },
-    [openPdfBytes, confirmDiscardEdits]
+    [openPdfBytes, confirmDiscardEdits, reportOpenError, closeDocument]
   );
 
-  // Opens the PDF when the installed app is started from a file ("Open with FolioFill")
+  // Opens the file when the installed app is started from a file ("Open with FolioFill")
   const openLaunchedFileRef = useRef(handleFileSelected);
   openLaunchedFileRef.current = handleFileSelected;
   useEffect(() => {
@@ -502,15 +563,7 @@ export default function App() {
       const cleanBase = docName.trim().replace(/\.pdf$/i, '') || 'document';
       const downloadFilename = `${cleanBase}-filled.pdf`;
 
-      const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = downloadFilename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      downloadBytes(outBytes.buffer as ArrayBuffer, downloadFilename, 'application/pdf');
 
       hasUnsavedEditsRef.current = false;
       showToast(`Downloaded ${downloadFilename}`);
@@ -690,7 +743,80 @@ export default function App() {
     }
   };
 
-  // Show Landing View when no PDF is loaded
+  const fileInput = (
+    <input
+      ref={fileInputRef}
+      type="file"
+      accept={ACCEPTED_FILES}
+      className="hidden"
+      onChange={(e) => {
+        const f = e.target.files?.[0];
+        if (f) handleFileSelected(f);
+        e.target.value = '';
+      }}
+    />
+  );
+
+  const toast = toastMessage && (
+    <div
+      role="status"
+      className="fixed bottom-16 right-6 z-40 flex items-center gap-2 bg-ink text-white text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg"
+    >
+      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+      <span>{toastMessage}</span>
+    </div>
+  );
+
+  if (wordDoc) {
+    return (
+      <div
+        className="h-screen w-screen overflow-hidden flex flex-col bg-app text-slate-900"
+        // Files dropped here open, except pictures, which the Word editor inserts
+        onDropCapture={(e) => {
+          const file = e.dataTransfer.files?.[0];
+          if (!file || file.type.startsWith('image/')) return;
+          e.preventDefault();
+          e.stopPropagation();
+          handleFileSelected(file);
+        }}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+        }}
+      >
+        {fileInput}
+        <Suspense
+          fallback={
+            <p role="status" className="m-auto flex items-center gap-2 text-sm text-slate-500">
+              <Loader2 className="w-4 h-4 animate-spin" /> Opening your Word document...
+            </p>
+          }
+        >
+          <WordEditor
+            // A new editor for each file, so the last document can never be saved under this name
+            key={wordDoc.id}
+            bytes={wordDoc.bytes}
+            name={wordDoc.name}
+            onRename={(name) => setWordDoc((d) => d && { ...d, name })}
+            onClose={() => {
+              if (confirmDiscardEdits()) closeDocument();
+            }}
+            onOpenFile={() => fileInputRef.current?.click()}
+            onEdited={() => {
+              hasUnsavedEditsRef.current = true;
+            }}
+            onDownloaded={(filename) => {
+              hasUnsavedEditsRef.current = false;
+              showToast(`Downloaded ${filename}`);
+            }}
+            onError={showToast}
+          />
+        </Suspense>
+        {toast}
+      </div>
+    );
+  }
+
+  // Show Landing View when no document is loaded
   if (!originalBytes) {
     return (
       <LandingUpload
@@ -721,17 +847,7 @@ export default function App() {
         if (file) handleFileSelected(file);
       }}
     >
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="application/pdf,.pdf"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) handleFileSelected(f);
-          e.target.value = '';
-        }}
-      />
+      {fileInput}
 
       {/* Top Editor Header */}
       <header className="shrink-0 bg-surface border-b border-slate-200/90 px-3 sm:px-4 py-2 xl:py-0 xl:h-14 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-3 gap-y-2 z-30">
@@ -740,14 +856,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
-              if (!confirmDiscardEdits()) return;
-              hasUnsavedEditsRef.current = false;
-              setOriginalBytes(null);
-              setPdfProxy(null);
-              setPages([]);
-              setAnnotations([]);
-              setFormWidgets([]);
-              setFormValues({});
+              if (confirmDiscardEdits()) closeDocument();
             }}
             className="text-base font-bold tracking-tight text-slate-900 hover:text-brand transition-colors cursor-pointer whitespace-nowrap shrink-0"
             style={{ fontFamily: 'var(--font-display)' }}
@@ -774,8 +883,8 @@ export default function App() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            title="Open another PDF"
-            aria-label="Open another PDF"
+            title="Open another file"
+            aria-label="Open another file"
             className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
           >
             <FolderOpen className="w-4 h-4" />
@@ -1133,12 +1242,12 @@ export default function App() {
         }}
       />
 
-      {/* Drag-and-Drop Overlay for Opening a New PDF While Editing */}
+      {/* Drag-and-Drop Overlay for Opening a New File While Editing */}
       {isWindowDragging && (
         <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-6 pointer-events-none">
           <div className="bg-surface rounded-xl border-2 border-dashed border-brand px-10 py-8 shadow-xl flex flex-col items-center text-center">
             <FileUp className="w-8 h-8 text-brand mb-3" />
-            <p className="text-base font-semibold text-slate-900">Drop PDF to open</p>
+            <p className="text-base font-semibold text-slate-900">Drop a PDF or Word file to open</p>
             <p className="text-xs text-slate-500 mt-1">
               Replaces the current document locally in your browser
             </p>
@@ -1146,16 +1255,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Non-blocking Toast Feedback */}
-      {toastMessage && (
-        <div
-          role="status"
-          className="fixed bottom-16 right-6 z-40 flex items-center gap-2 bg-ink text-white text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg"
-        >
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+      {toast}
     </div>
   );
 }

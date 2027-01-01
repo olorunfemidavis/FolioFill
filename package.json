@@ -12,6 +12,9 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@docx-editor.dev/core": "2.47.0",
+    "@docx-editor.dev/fonts": "2.47.0",
+    "@docx-editor.dev/react": "2.47.0",
     "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

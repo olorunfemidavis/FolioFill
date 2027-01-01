@@ -1,20 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FileUp, ArrowRight } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import { ACCEPTED_FILES } from '../utils/fileKind';
 import type { SamplePdfKind } from '../utils/samplePdfs';
 
 const STEPS = [
   {
-    title: 'Open your PDF',
-    text: 'Drop in a form, contract or scanned page.',
+    title: 'Open your file',
+    text: 'Drop in a PDF form, a scanned page or a Word document.',
   },
   {
     title: 'Fill, write and sign',
-    text: 'Type anywhere, tick boxes and add your signature.',
+    text: 'Type anywhere on a PDF, tick boxes and add your signature. Or edit the text of a Word file.',
   },
   {
     title: 'Download the result',
-    text: 'Save the finished PDF, with no watermark.',
+    text: 'Save the finished PDF or Word file, with no watermark.',
   },
 ];
 
@@ -72,7 +73,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
       <input
         ref={fileInputRef}
         type="file"
-        accept="application/pdf,.pdf"
+        accept={ACCEPTED_FILES}
         className="hidden"
         onChange={(e) => {
           handleFiles(e.target.files);
@@ -109,7 +110,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             onClick={() => fileInputRef.current?.click()}
             className="px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] active:scale-[0.99] rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
           >
-            Open PDF
+            Open file
           </button>
           </div>
         </div>
@@ -130,7 +131,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
               Edit, fill and sign PDFs in your browser.
             </h1>
             <p className="text-base text-slate-600 leading-relaxed max-w-[52ch]">
-              Free, with no account. Your files stay on your device.
+              Edit Word documents too. Free, with no account. Your files stay on your device.
             </p>
           </div>
 
@@ -139,7 +140,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
             <div
               role="button"
               tabIndex={0}
-              aria-label="Upload PDF file by clicking or dragging and dropping"
+              aria-label="Open a PDF or Word file by clicking or dragging and dropping"
               onClick={() => !isLoading && fileInputRef.current?.click()}
               onKeyDown={(e) => {
                 if ((e.key === 'Enter' || e.key === ' ') && !isLoading) {
@@ -172,17 +173,17 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
 
               <h2 className="text-lg font-semibold text-slate-900 mb-2">
                 {isLoading
-                  ? 'Opening your PDF...'
+                  ? 'Opening your file...'
                   : isDragging
-                    ? 'Drop PDF to start editing'
-                    : 'Drop a PDF here, or click to browse'}
+                    ? 'Drop it to start editing'
+                    : 'Drop a PDF or Word file here, or click to browse'}
               </h2>
               <p className="text-sm text-slate-500 max-w-sm mb-6">
-                Forms, contracts and scans all work.
+                Works with .pdf and .docx files.
               </p>
 
               <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] text-white text-sm font-medium whitespace-nowrap">
-                {isLoading ? 'Loading document...' : 'Choose PDF File'}
+                {isLoading ? 'Loading document...' : 'Choose File'}
                 {!isLoading && <ArrowRight className="w-4 h-4" />}
               </span>
 
@@ -196,7 +197,7 @@ export const LandingUpload: React.FC<LandingUploadProps> = ({
               )}
             </div>
             <p className="mt-4 text-sm text-slate-500 text-center">
-              No PDF to hand?{' '}
+              No file to hand?{' '}
               <button
                 type="button"
                 disabled={isLoading}

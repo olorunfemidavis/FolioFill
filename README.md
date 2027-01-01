@@ -14,6 +14,7 @@ A free PDF editor and form filler that runs in your browser. Open a PDF, write o
 - **Sign** by drawing, typing or uploading a signature
 - **Draw, highlight and white out**
 - **Manage pages:** rotate, delete or add a blank page
+- **Edit Word documents:** open a `.docx`, change it and save it as `.docx`
 - **Undo and redo**
 - **Light and dark themes** that follow your system until you choose one
 - **Install it and work offline** from Edge or Chrome, then open PDFs with a right-click on Windows
@@ -31,13 +32,16 @@ A free PDF editor and form filler that runs in your browser. Open a PDF, write o
 
 ## Privacy
 
-PDFs are opened, edited and saved in your browser. There is no server and nothing is uploaded. The fonts are included, so the app makes no requests to other sites. Read the [privacy page](https://folio-fill.web.app/privacy.html).
+Files are opened, edited and saved in your browser. There is no server and nothing is uploaded. The fonts are included, so the app makes no requests to other sites. Read the [privacy page](https://folio-fill.web.app/privacy.html).
 
 ## Know the limits
 
 - **Whiteout is not redaction.** It covers text, but the original stays in the PDF and can still be copied. Do not use it to hide private information.
 - **Protected PDFs are not supported.** Remove the password or editing restrictions first.
 - **Some characters are saved as images.** The standard PDF fonts cannot write every letter, such as `ọ` or `ẹ`. That text looks right, but it cannot be selected or searched in the saved file.
+
+- **Word support is for `.docx` only.** Save older `.doc` files as `.docx` first. The PDF tools, such as signing and whiteout, do not work on Word files.
+- **Word fonts may be swapped.** Fonts that cannot be shipped are shown with free ones of the same width where possible, and the saved file keeps the original font names.
 
 ## Run it locally
 

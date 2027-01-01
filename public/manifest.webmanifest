@@ -2,7 +2,7 @@
   "id": "/",
   "name": "FolioFill",
   "short_name": "FolioFill",
-  "description": "Fill, sign and edit PDFs on your own device. Free, with no account, no watermark and no uploads.",
+  "description": "Fill and sign PDFs and edit Word files on your own device. Free, with no account, no watermark and no uploads.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
@@ -130,6 +130,9 @@
       "accept": {
         "application/pdf": [
           ".pdf"
+        ],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx"
         ]
       }
     }

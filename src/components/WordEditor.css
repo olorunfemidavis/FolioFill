@@ -1,0 +1,9 @@
+/* FolioFill's header already shows the file name */
+.docx-editor span:has(+ .docx-menubar) {
+  display: none;
+}
+
+/* Comments and tracked changes need a paid add-on, so their controls would do nothing */
+.docx-editor [data-toolbar-item^='review.'] {
+  display: none;
+}
